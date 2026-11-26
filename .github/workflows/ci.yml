@@ -1,0 +1,24 @@
+# Type check and build (including the pre-rendered pages) on every push (B12).
+# Set the repository variable VITE_API_URL (e.g. https://staging-api.cafeanthony.com.au)
+# to pre-render with live content; without it the built-in content is used.
+# The end-to-end tests (npm run test:e2e) need a running backend, so they run
+# locally or against staging, not here.
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}

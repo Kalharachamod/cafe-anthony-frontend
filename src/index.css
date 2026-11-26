@@ -1,0 +1,565 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   Cafe Anthony — editorial system
+   Warm near-black + bone, one saffron-orange accent, hairline rules.
+   Both themes share the accent so they read as one brand.
+------------------------------------------------------------------- */
+:root,
+[data-theme='dark'] {
+  --bg: 18 15 14;
+  --bg-soft: 26 22 20;
+  --surface: 32 27 24;
+  --ink: 245 238 230;
+  --muted: 170 158 148;
+  --brand: 255 112 50;
+  --on-brand: 255 255 255;
+  --blob: 255 107 44;
+  --blob-soft: 255 107 44;
+  --amber-1: 255 160 110;
+  --amber-2: 255 112 50;
+  --chili: 214 74 46;
+  --gold: 255 112 50;
+  --leaf: 110 180 100;
+  --maroon: 60 22 16;
+  --cream: 245 238 230;
+  --cream-ink: 18 15 14;
+  --slate: 28 24 22;
+  --glow: 0.12;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: 255 255 255;
+  --bg-soft: 255 246 240;
+  --surface: 255 255 255;
+  --ink: 28 24 22;
+  --muted: 112 102 96;
+  --brand: 245 100 36;
+  --on-brand: 255 255 255;
+  --blob: 255 107 44;
+  --blob-soft: 255 107 44;
+  --amber-1: 255 140 80;
+  --amber-2: 235 90 30;
+  --chili: 190 50 30;
+  --gold: 245 100 36;
+  --leaf: 46 130 60;
+  --maroon: 60 22 16;
+  --cream: 28 24 22;
+  --cream-ink: 255 255 255;
+  --slate: 255 250 247;
+  --glow: 0.08;
+  color-scheme: light;
+}
+
+/* warm peach page tint (Home, light theme) */
+[data-theme='light'] .home-warm {
+  --bg: 255 246 239;
+  --bg-soft: 255 239 228;
+}
+
+/* Sections that stay dark in both themes (hero, bands, navbar, footer) */
+.on-dark,
+.on-pine {
+  --bg: 11 10 9;
+  --bg-soft: 17 15 13;
+  --surface: 24 21 18;
+  --ink: 245 238 228;
+  --muted: 176 165 150;
+  --brand: 255 112 50;
+  --on-brand: 255 255 255;
+  --amber-1: 255 160 110;
+  --amber-2: 255 112 50;
+  --slate: 22 20 17;
+  color: rgb(var(--ink));
+}
+
+/* white text on the orange blob (navbar) */
+.on-orange {
+  --ink: 255 255 255;
+  --muted: 255 228 214;
+  --brand: 255 255 255;
+  --on-brand: 245 100 36;
+  --surface: 255 255 255;
+  --bg: 255 107 44;
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------
+   Safe areas (notch, home indicator) on phones. Browsers expose
+   env(safe-area-inset-*) (needs viewport-fit=cover). 0 on desktop.
+------------------------------------------------------------------- */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* Full-screen overlays (dish modal, photo lightbox): 16px gutter + safe areas */
+.safe-overlay {
+  padding: calc(1rem + var(--sat)) calc(1rem + var(--sar)) calc(1rem + var(--sab)) calc(1rem + var(--sal));
+}
+/* Bigger invisible hit area for small round icon buttons (no visual change). */
+.tap-expand {
+  position: relative;
+}
+.tap-expand::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+}
+/* slide dots: 8px dots get a ~36px-tall touch area (gap-sized sideways so they never overlap) */
+.tap-dot {
+  position: relative;
+}
+.tap-dot::after {
+  content: '';
+  position: absolute;
+  inset: -14px -4px;
+}
+/* stacked text links (footer, breadcrumbs): taller touch area, same look */
+.tap-line {
+  position: relative;
+}
+.tap-line::after {
+  content: '';
+  position: absolute;
+  inset: -7px -6px;
+}
+
+/* gold → orange headline fill (from the reference) */
+.text-amber {
+  background-image: linear-gradient(180deg, rgb(var(--amber-1)) 10%, rgb(var(--amber-2)) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* glowing orange ring used on round controls and frames */
+.ring-glow {
+  box-shadow: 0 0 0 1.5px rgb(var(--brand)), 0 0 24px -4px rgb(var(--brand) / 0.6);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* slightly smaller type on desktop (phones keep 16px so form fields never trigger zoom) */
+  @media (min-width: 1024px) {
+    html {
+      font-size: 14.5px;
+    }
+  }
+  /* no double-tap-zoom delay on links/buttons */
+  a,
+  button,
+  [role='button'],
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    transition: background-color 0.4s ease, color 0.4s ease;
+    overflow-x: hidden;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  ::selection {
+    background: rgb(var(--brand));
+    color: rgb(var(--on-brand));
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-normal;
+    letter-spacing: -0.015em;
+  }
+  em {
+    font-style: italic;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--bg));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--ink) / 0.25);
+    border-radius: 10px;
+    border: 3px solid rgb(var(--bg));
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[88rem];
+    /* same gutters as before (20 / 32 / 48px), but never under a landscape notch */
+    --cx-pad: 1.25rem;
+    padding-left: max(var(--cx-pad), var(--sal));
+    padding-right: max(var(--cx-pad), var(--sar));
+  }
+  @media (min-width: 640px) {
+    .container-x {
+      --cx-pad: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-x {
+      --cx-pad: 3rem;
+    }
+  }
+  /* small uppercase label with a saffron dot */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-brand;
+  }
+  .text-gradient,
+  .text-shine {
+    color: rgb(var(--brand));
+  }
+  .accent {
+    @apply font-display italic text-brand;
+  }
+  .hairline {
+    @apply border-ink/10;
+  }
+
+  .btn {
+    @apply relative isolate inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full px-7 py-3.5 text-sm font-semibold;
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 300ms, border-color 300ms, color 300ms,
+      box-shadow 300ms;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-on-brand;
+  }
+  .btn-ghost {
+    @apply btn border border-ink/20 text-ink;
+  }
+  .btn-light {
+    @apply btn border border-white/40 text-white;
+  }
+  .btn-ink {
+    @apply btn bg-ink text-bg;
+  }
+  .card {
+    @apply rounded-2xl border border-ink/10 bg-surface;
+  }
+  .glass {
+    @apply border border-ink/10 backdrop-blur-xl;
+    background: rgb(var(--bg) / 0.8);
+  }
+  .chip {
+    @apply rounded-full border border-ink/15 px-4 py-2 text-sm font-medium transition-all duration-300;
+  }
+  .icon-dot {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink/15 text-brand;
+  }
+  /* animated underline for text links */
+  .link-u {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 400ms cubic-bezier(0.23, 1, 0.32, 1), color 300ms;
+  }
+  .field {
+    @apply w-full border-0 border-b border-ink/20 bg-transparent px-0 py-3.5 text-base outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-0;
+  }
+}
+
+/* ---- button feel: press, colour sweep, arrow nudge ---- */
+:is(.btn, .btn-primary, .btn-ghost, .btn-light, .btn-ink):active {
+  transform: scale(0.97);
+}
+:is(.btn, .btn-primary, .btn-ghost, .btn-light, .btn-ink) > svg:last-child {
+  transition: transform 350ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+:is(.btn, .btn-primary, .btn-ghost, .btn-light, .btn-ink)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transform: translateY(101%);
+  transition: transform 450ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn-primary::before {
+  background: rgb(var(--ink));
+}
+.btn-ink::before {
+  background: rgb(var(--brand));
+}
+.btn-ghost::before,
+.btn-light::before {
+  background: rgb(var(--brand));
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .btn-primary, .btn-ghost, .btn-light, .btn-ink):hover::before {
+    transform: translateY(0);
+  }
+  :is(.btn, .btn-primary, .btn-ghost, .btn-light, .btn-ink):hover > svg:last-child {
+    transform: translateX(3px) rotate(-45deg);
+  }
+  .btn-primary:hover {
+    color: rgb(var(--bg));
+  }
+  .btn-ghost:hover,
+  .btn-light:hover,
+  .btn-ink:hover {
+    @apply border-brand text-white;
+  }
+  .link-u:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* Outlined display text */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--ink) / 0.5);
+}
+
+/* Theme switch: let JS drive the circular reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+[data-theme='dark'] .map-themed {
+  filter: invert(0.92) hue-rotate(180deg) saturate(0.5) brightness(0.9) contrast(0.9);
+}
+[data-theme='light'] .map-themed {
+  filter: sepia(0.25) saturate(0.8);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(100px);
+  opacity: var(--glow);
+  pointer-events: none;
+}
+
+/* subtle film grain — gives flat colour a printed, editorial texture */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 80;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dots {
+  background-image: radial-gradient(rgb(var(--ink) / 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Plated look — stoneware & porcelain plates, table texture, slate cards
+------------------------------------------------------------------- */
+.plate {
+  position: relative;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #34403a 0%, #1b2420 45%, #0c1210 100%);
+  box-shadow: 0 50px 80px -30px rgb(0 0 0 / 0.65), 0 20px 30px -15px rgb(0 0 0 / 0.5), inset 0 2px 1px rgb(255 255 255 / 0.08),
+    inset 0 -6px 14px rgb(0 0 0 / 0.5);
+}
+.plate::before {
+  /* speckled glaze */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.35;
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 0.6px, transparent 0.8px),
+    radial-gradient(rgb(0 0 0 / 0.4) 0.6px, transparent 0.8px);
+  background-size: 9px 9px, 13px 13px;
+  background-position: 0 0, 4px 6px;
+}
+.plate-white {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1ede6 50%, #d9d3c8 100%);
+  box-shadow: 0 50px 80px -30px rgb(0 0 0 / 0.55), 0 18px 30px -16px rgb(0 0 0 / 0.4), inset 0 -6px 14px rgb(0 0 0 / 0.12);
+}
+.plate-white::before {
+  display: none;
+}
+.plate-well {
+  position: absolute;
+  inset: 11%;
+  overflow: hidden;
+  border-radius: 9999px;
+  box-shadow: inset 0 6px 18px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+.plate-well::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 30px 6px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+
+/* soft spotlight on the "table" */
+.table-top {
+  background-color: rgb(var(--bg));
+  background-image: radial-gradient(ellipse 55% 50% at 70% 45%, rgb(var(--ink) / 0.06), transparent 70%);
+}
+
+/* menu slate cards */
+.slate-card {
+  position: relative;
+  isolation: isolate;
+  background-color: rgb(var(--slate));
+  border: 1px solid rgb(var(--ink) / 0.08);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+}
+.slate-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0.5;
+  background-image: radial-gradient(ellipse at 20% 10%, rgb(var(--ink) / 0.05), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.gold-frame {
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  border: 1px solid rgb(var(--brand) / 0.35);
+}
+[data-theme="dark"] .slate-page {
+  background-color: #101211;
+}
+
+/* Sticky bars (menu sections) sit just below the visible header. */
+.sticky-sub {
+  top: var(--hdr, 0px);
+  transition: top 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ------------------------------------------------------------------
+   Print / Save as PDF — a clean one-column menu
+------------------------------------------------------------------- */
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print,
+  footer,
+  .site-header,
+  .preloader,
+  .scroll-progress,
+  nav[aria-label='Quick actions'] {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .grain::after {
+    display: none !important;
+  }
+  section {
+    padding-top: 0 !important;
+  }
+  .menu-item {
+    break-inside: avoid;
+  }
+  .menu-item * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .menu-item span.ring-4 {
+    display: none !important;
+  }
+}
+
+/* slowly morphing organic shape (Our Journey finale) */
+@keyframes blob-morph {
+  0%,
+  100% {
+    border-radius: 58% 42% 38% 62% / 52% 44% 56% 48%;
+  }
+  33% {
+    border-radius: 42% 58% 63% 37% / 40% 58% 42% 60%;
+  }
+  66% {
+    border-radius: 63% 37% 46% 54% / 58% 38% 62% 42%;
+  }
+}
+.blob-morph {
+  border-radius: 58% 42% 38% 62% / 52% 44% 56% 48%;
+  animation: blob-morph 14s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob-morph {
+    animation: none;
+  }
+}
+
+/* slim video progress bar (home hero) */
+.video-range {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(to right, rgb(var(--brand)) var(--p, 0%), rgba(255, 255, 255, 0.35) var(--p, 0%));
+}
+.video-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 999px;
+  background: rgb(var(--brand));
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
+.video-range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--brand));
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
+
+/* Pre-rendered pages (12.11): until the app starts, show everything that animations would
+   reveal later (they start hidden), so the page reads fine even if scripts don't load (4.4). */
+.prerendered [style*="opacity:0"],
+.prerendered [style*="opacity: 0"],
+.prerendered [style*="translateY(105%)"],
+.prerendered [style*="scale(0)"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
