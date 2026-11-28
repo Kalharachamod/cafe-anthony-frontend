@@ -127,4 +127,6 @@ export const CREDITS: { file: string; title: string; author: string; license: st
   {"file":"hd/w-veggie-burger","title":"Veggie burger","author":"Unsplash photographer","license":"Unsplash License","url":"https://images.unsplash.com/photo-1525059696034-4967a8e1dca2"},
   {"file":"hd/w-buffet","title":"Catering buffet with chafing dishes","author":"Unsplash photographer","license":"Unsplash License","url":"https://images.unsplash.com/photo-1555244162-803834f70033"}
   ,{"file":"hd/w-burger-fries","title":"Burger with fries","author":"Unsplash photographer","license":"Unsplash License","url":"https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5"}
+  ,{"file":"hd/w-takeaway-box","title":"Burger and fries in a take-away box","author":"Quin Engle","license":"Unsplash License","url":"https://unsplash.com/photos/PnCuMQITM3c"}
+  ,{"file":"hd/w-dine-in-plate","title":"Plated meal at a restaurant table","author":"Louis Hansel","license":"Unsplash License","url":"https://unsplash.com/photos/cH5IPjaAYyo"}
 ];

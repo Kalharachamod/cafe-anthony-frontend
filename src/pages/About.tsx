@@ -38,7 +38,6 @@ export default function About() {
       {/* 2 · our story */}
       <section className="relative container-x grid items-center gap-12 py-16 lg:grid-cols-2 lg:gap-16 lg:py-20">
         <Garnish kind="anise" className="-top-20 right-0 w-48" rotate={-19} />
-        <Garnish kind="walnuts" className="-right-8 top-[40%] w-32" rotate={13} />
         <Garnish kind="mint" className="-left-4 bottom-[10%] w-32" rotate={-25} />
         <motion.div {...reveal()} className="relative mx-auto w-full max-w-[34rem]">
           <span className="absolute -left-4 -top-4 h-28 w-28 rounded-[1.75rem] bg-brand sm:-left-6 sm:-top-6 sm:h-36 sm:w-36" aria-hidden />
@@ -75,7 +74,6 @@ export default function About() {
       {/* 3 · what we stand for */}
       <section className="relative container-x pb-16 lg:pb-20" aria-labelledby="values-h">
         <Garnish kind="walnuts" className="-left-6 bottom-0 w-32" rotate={24} />
-        <Garnish kind="cinnamon" className="-right-6 bottom-0 w-44" rotate={-22} />
         <SectionTitle id="values-h" sub={A.values.sub}>
           {acc(A.values.title)}
         </SectionTitle>
@@ -122,7 +120,7 @@ export default function About() {
       {/* 5 · photo gallery of the venue and team (3.3) */}
       {GALLERY.length > 0 && (
         <section className="relative container-x pb-20 lg:pb-24" aria-labelledby="gallery-h">
-          <Garnish kind="anise" className="-right-6 -top-10 w-44" rotate={8} />
+          <Garnish kind="cinnamon" className="-right-6 -top-10 w-44" rotate={-22} />
           <SectionTitle id="gallery-h" sub={A.gallery.sub}>
             {acc(A.gallery.title)}
           </SectionTitle>

@@ -84,8 +84,9 @@ export function MenuChoice() {
 export function CateringTeaser() {
   return (
     <section className="bg-bg pb-12">
-      <div className="container-x">
+      <div>
         <CtaBand
+          full
           kicker="Event catering"
           title={
             <>

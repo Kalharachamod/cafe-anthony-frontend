@@ -563,3 +563,104 @@
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* ------------------------------------------------------------------
+   More movement (all pages). Everything here is skipped when the
+   visitor's device asks for reduced motion (1.9).
+------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* scroll reveal: added by useAutoReveal() only to things below the fold,
+     so content is never hidden when scripts don't run (12.11) */
+  .ar {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1),
+      transform 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+    transition-delay: var(--ar-d, 0ms);
+  }
+  .ar.ar-img {
+    transform: scale(0.94);
+  }
+  .ar.ar-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* light shine across orange buttons on hover */
+  .btn-primary:not(.tap-expand):not(.tap-line)::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 45%;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    transform: skewX(-18deg) translateX(0);
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:not(.tap-expand):not(.tap-line):hover::after {
+      animation: btn-shine 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+  }
+
+  /* Call Us: soft pulse ring */
+  .pulse-ring {
+    position: relative;
+  }
+  .pulse-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    box-shadow: 0 0 0 0 rgb(var(--brand) / 0.55);
+    animation: pulse-ring 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+    pointer-events: none;
+  }
+
+  /* Install app: download arrow nudges now and then */
+  .nudge-down {
+    animation: nudge-down 4s ease-in-out infinite;
+  }
+}
+@keyframes btn-shine {
+  0% {
+    opacity: 1;
+    transform: skewX(-18deg) translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: skewX(-18deg) translateX(420%);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(var(--brand) / 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgb(var(--brand) / 0);
+  }
+}
+@keyframes nudge-down {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  85% {
+    transform: translateY(3px);
+  }
+  90% {
+    transform: translateY(-1px);
+  }
+  95% {
+    transform: translateY(2px);
+  }
+}
+@media print {
+  .ar {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -14,6 +14,7 @@ export default function CtaBand({
   image,
   imageAlt = '',
   children,
+  full = false,
 }: {
   kicker?: string;
   title: ReactNode;
@@ -23,12 +24,14 @@ export default function CtaBand({
   imageAlt?: string;
   /** buttons */
   children?: ReactNode;
+  /** stretch edge to edge (no rounded corners); content stays aligned with the page */
+  full?: boolean;
 }) {
   return (
     <motion.div
       {...reveal()}
-      className={`on-dark relative isolate mx-auto grid max-w-5xl items-center gap-8 overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#3a170c] via-[#4a1d0e] to-[#5a230f] px-8 py-8 text-white shadow-[0_40px_80px_-40px_rgba(90,35,15,0.9)] sm:px-10 lg:py-9 ${
-        image ? 'lg:grid-cols-[1.2fr_0.8fr]' : ''
+      className={`on-dark relative isolate overflow-hidden bg-gradient-to-r from-[#3a170c] via-[#4a1d0e] to-[#5a230f] text-white shadow-[0_40px_80px_-40px_rgba(90,35,15,0.9)] ${
+        full ? '' : 'mx-auto max-w-5xl rounded-[2rem]'
       }`}
     >
       {/* orange sweep along the right edge */}
@@ -37,6 +40,9 @@ export default function CtaBand({
         <path d="M600 0 C 560 150 470 250 330 300" fill="none" stroke="#ff9a4d" strokeWidth="3" />
         <path d="M0 300 C 160 250 320 240 460 200" fill="none" stroke="#f56424" strokeOpacity=".7" strokeWidth="3" />
       </svg>
+      <div
+        className={`grid items-center gap-8 ${full ? 'container-x py-10 lg:py-12' : 'px-8 py-8 sm:px-10 lg:py-9'} ${image ? 'lg:grid-cols-[1.2fr_0.8fr]' : ''}`}
+      >
       <div>
         {kicker && <p className="text-sm font-bold uppercase tracking-[0.2em] text-white/85">{kicker}</p>}
         <h2 className="mt-2 font-serif text-3xl font-bold leading-tight sm:text-[2.6rem]">{title}</h2>
@@ -53,6 +59,7 @@ export default function CtaBand({
           />
         </div>
       )}
+      </div>
     </motion.div>
   );
 }

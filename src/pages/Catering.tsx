@@ -51,8 +51,7 @@ export default function Catering() {
 
       {/* 2 · what we cater + slideshow */}
       <div className="relative container-x mt-14 grid items-start gap-10 lg:mt-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-        <Garnish kind="cinnamon" className="-top-24 right-[2%] w-44" rotate={4} />
-        <Garnish kind="mint" className="-left-6 -bottom-16 w-32" rotate={-15} />
+        <Garnish kind="mint" className="-top-24 right-[2%] w-36" rotate={-15} />
         <motion.div {...view()}>
           <SideTitle kicker={C.occasions.kicker}>{withAccent(C.occasions.title, Accent)}</SideTitle>
           <ul className="mt-6 flex flex-wrap gap-2">

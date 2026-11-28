@@ -122,7 +122,6 @@ export const SLIDES: Slide[] = [
   { id: 's3', kind: 'photo', src: '/images/hd/w-sliders', caption: 'Sliders for the crowd' },
   { id: 's4', kind: 'photo', src: '/images/hd/w-seafood', caption: 'Seafood platters' },
   { id: 's5', kind: 'photo', src: '/images/hd/w-dessert-jars', caption: 'Dessert jars to finish' },
-  { id: 'v1', kind: 'video', src: '/videos/cafe-anthony-tvc.mp4', poster: '/videos/tvc-poster.webp', caption: 'Cafe Anthony on video' },
 ];
 
 /** Catering FAQ (6.10). Answers only restate what the site already says; the cafe can edit or add more. */

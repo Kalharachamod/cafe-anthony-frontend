@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import AppShell from './components/AppShell';
 import { scrollToTop, useSmoothScroll } from './hooks/useSmoothScroll';
+import { useAutoReveal } from './hooks/useAutoReveal';
 import Home from './pages/Home';
 import Menu from './pages/Menu';
 import MenuBoard from './pages/MenuBoard';
@@ -72,6 +73,7 @@ export default function App() {
   const location = useLocation();
   useSmoothScroll();
   useMeta(location.pathname);
+  useAutoReveal(location.pathname);
 
   return (
     <MotionConfig reducedMotion="user">

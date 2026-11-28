@@ -1,7 +1,8 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, ChevronDown, Megaphone, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Download, Megaphone, X } from 'lucide-react';
+import { openInstall, useInstallButton } from './AppShell';
 import Logo from './Logo';
 import { NAV, NOTICE, SITE, type NavItem } from '../data/site';
 import { useOpenStatus } from '../hooks/useOpenStatus';
@@ -89,10 +90,29 @@ function NoticeBar({ onClose }: { onClose: () => void }) {
 ------------------------------------------------------------------- */
 /** pill link: the current page sits in a dark pill, others turn orange on hover */
 function pillClass(isActive: boolean) {
-  return `block rounded-full px-4 py-2 text-[14px] font-semibold transition-colors duration-300 ${
-    isActive ? 'bg-brand text-white shadow-[0_8px_18px_-10px_rgb(var(--brand)/0.8)]' : 'text-ink/85 hover:bg-brand/10 hover:text-brand'
+  return `relative isolate block rounded-full px-4 py-2 text-[14px] font-semibold transition-colors duration-300 ${
+    isActive ? 'text-white' : 'text-ink/85 hover:bg-brand/10 hover:text-brand'
   }`;
 }
+
+/** The orange "current page" pill: one shared shape that slides from link to link. */
+function ActivePill({ on }: { on: boolean }) {
+  if (!on) return null;
+  return (
+    <motion.span
+      layoutId="nav-active-pill"
+      aria-hidden
+      className="absolute inset-0 -z-10 rounded-full bg-brand shadow-[0_8px_18px_-10px_rgb(var(--brand)/0.8)]"
+      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+    />
+  );
+}
+
+/** Links drop in one after another when the site opens. */
+const linkIn = {
+  hidden: { opacity: 0, y: -14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.23, 1, 0.32, 1] } },
+};
 
 function DropdownItem({ item }: { item: NavItem }) {
   const [open, setOpen] = useState(false);
@@ -103,8 +123,9 @@ function DropdownItem({ item }: { item: NavItem }) {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <li
+    <motion.li
       ref={wrap}
+      variants={linkIn}
       className="relative"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
@@ -120,6 +141,7 @@ function DropdownItem({ item }: { item: NavItem }) {
     >
       <div className="flex items-center">
         <Link to={item.to} className={`${pillClass(active)} !pr-1.5`}>
+          <ActivePill on={active} />
           {item.label}
         </Link>
         <button
@@ -159,7 +181,7 @@ function DropdownItem({ item }: { item: NavItem }) {
           </motion.ul>
         )}
       </AnimatePresence>
-    </li>
+    </motion.li>
   );
 }
 
@@ -167,6 +189,7 @@ export default function Navbar() {
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const canInstall = useInstallButton();
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState(false);
   const { pathname } = useLocation();
@@ -213,37 +236,70 @@ export default function Navbar() {
         </a>
         {notice.shown && !open && <div className="pointer-events-auto"><NoticeBar onClose={notice.close} /></div>}
         {/* at the top: no background (sits on the page's cream curve); once scrolled: a rounded glass bar */}
-        <div className={`container-x transition-[padding] duration-500 ${scrolled ? 'pt-2' : 'pt-3'}`}>
-        <nav
-          aria-label="Main"
-          className={`pointer-events-auto flex items-center justify-between gap-6 rounded-full border py-2 pr-2.5 transition-[background-color,border-color,box-shadow,padding] duration-500 ${
-            scrolled && !open
-              ? 'border-white/60 bg-white/60 pl-5 shadow-[0_18px_40px_-20px_rgba(60,25,8,0.45)] backdrop-blur-xl backdrop-saturate-150'
-              : 'border-transparent bg-transparent pl-0 lg:-ml-4'
+        {/* at the top the logo and the buttons sit the same distance from the screen edges; once scrolled, the bar fits the page width */}
+        <div
+          className={`transition-[padding] duration-500 ${scrolled ? 'pt-2' : 'pt-3'} ${
+            scrolled && !open ? 'container-x' : 'mx-auto w-full px-[clamp(1.25rem,3vw,3rem)]'
           }`}
         >
-          <Link to="/" aria-label="Cafe Anthony home" className={`relative z-[60] transition-[margin] duration-500 ${scrolled && !open ? '' : '-ml-2 lg:-ml-[4.5rem] 2xl:-ml-28'}`}>
+        <nav
+          aria-label="Main"
+          className={`pointer-events-auto flex items-center justify-between gap-6 rounded-full border py-2 transition-[background-color,border-color,box-shadow,padding] duration-500 ${
+            scrolled && !open
+              ? 'border-white/60 bg-white/60 pl-5 pr-2.5 shadow-[0_18px_40px_-20px_rgba(60,25,8,0.45)] backdrop-blur-xl backdrop-saturate-150'
+              : 'border-transparent bg-transparent px-0'
+          }`}
+        >
+          <Link to="/" aria-label="Cafe Anthony home" className="relative z-[60]">
             <Logo />
           </Link>
 
-          <ul className="hidden items-center gap-1 xl:flex 2xl:gap-2">
+          <motion.ul
+            className="hidden items-center gap-1 xl:flex 2xl:gap-2"
+            initial="hidden"
+            animate="show"
+            variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } }}
+          >
             {NAV.map((l) =>
               l.children ? (
                 <DropdownItem key={l.to} item={l} />
               ) : (
-                <li key={l.to}>
+                <motion.li key={l.to} variants={linkIn}>
                   <NavLink to={l.to} end={l.to === '/'} className={({ isActive }) => pillClass(isActive)}>
-                    {l.label}
+                    {({ isActive }) => (
+                      <>
+                        <ActivePill on={isActive} />
+                        {l.label}
+                      </>
+                    )}
                   </NavLink>
-                </li>
+                </motion.li>
               ),
             )}
-          </ul>
+          </motion.ul>
 
-          <div className="relative z-[60] flex items-center gap-3">
-            <a href={SITE.phoneHref} className="btn-primary hidden !px-5 !py-2.5 text-sm shadow-[0_10px_22px_-10px_rgb(var(--brand)/0.8)] sm:inline-flex">
-              Call Us <ArrowRight className="h-4 w-4" />
-            </a>
+          <motion.div
+            className="relative z-[60] flex items-center gap-3"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5, duration: 0.7, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {canInstall && (
+              <button
+                type="button"
+                onClick={openInstall}
+                aria-label="Install app"
+                className="btn !gap-2 bg-white !px-3 !py-2.5 text-sm text-[#f56424] shadow-[0_10px_22px_-12px_rgba(0,0,0,0.35)] ring-1 ring-[#f56424]/25 hover:bg-[#f56424] hover:text-white sm:!px-4"
+              >
+                <Download className="nudge-down h-4 w-4" aria-hidden />
+                <span className="hidden sm:inline">Install app</span>
+              </button>
+            )}
+            <span className="pulse-ring hidden rounded-full sm:inline-flex">
+              <a href={SITE.phoneHref} className="btn-primary !px-5 !py-2.5 text-sm shadow-[0_10px_22px_-10px_rgb(var(--brand)/0.8)]">
+                Call Us <ArrowRight className="h-4 w-4" />
+              </a>
+            </span>
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
@@ -264,7 +320,7 @@ export default function Navbar() {
                 />
               </span>
             </button>
-          </div>
+          </motion.div>
         </nav>
         </div>
       </motion.header>

@@ -19,9 +19,7 @@ export default function Menu() {
 
       <section className="relative container-x pt-6" aria-labelledby="menus-h">
         <Garnish kind="mint" className="-top-20 right-0 w-40" rotate={8} />
-        <Garnish kind="walnuts" className="-left-4 top-0 w-32" rotate={11} />
         <Garnish kind="mint" className="-bottom-28 -left-4 w-40" rotate={3} />
-        <Garnish kind="cinnamon" className="-bottom-24 -right-4 w-44" rotate={6} />
         <SectionTitle id="menus-h" sub="Dine in or take away, your choice.">
           Two Ways to <Accent>Enjoy</Accent>
         </SectionTitle>

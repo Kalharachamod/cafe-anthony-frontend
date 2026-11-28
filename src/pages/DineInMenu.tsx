@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CakeSlice, CalendarDays, Flame, Info, Leaf, Pizza, Sandwich, ShoppingBag, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, CakeSlice, CalendarDays, Flame, Info, Leaf, Pizza, Sandwich, ShoppingBag, type LucideIcon } from 'lucide-react';
 import { DishModal, Img } from '../components/Dish';
 import PageHero, { heroBtn, accented } from '../components/HeroFrame';
 import { PAGES } from '../data/pages';
@@ -215,16 +215,19 @@ export default function DineInMenu() {
 
       {/* ---------- courses ---------- */}
       <div className="relative container-x py-6 lg:py-8">
-        <Garnish kind="cinnamon" className="-right-6 top-[88%] w-44" rotate={-3} />
         <Garnish kind="mint" className="-right-6 top-[24%] w-40" rotate={-14} />
         <Garnish kind="walnuts" className="-left-6 top-[48%] w-32" rotate={7} />
-        <Garnish kind="anise" className="-right-6 top-[70%] w-48" rotate={-10} />
         <Garnish kind="mint" className="-left-4 top-[90%] w-32" rotate={-2} />
         <div className="mx-auto max-w-6xl">
           {/* search, dietary filter, print, allergy notice */}
           <div className="no-print flex flex-col gap-4 pt-4 lg:flex-row lg:items-center lg:justify-between">
             <MenuFilters f={f} />
-            <PrintButton />
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link to={MENUS.takeaway.path} className="btn border border-ink/15 !px-4 !py-2.5 text-sm hover:border-brand hover:text-brand">
+                <ArrowLeftRight className="h-4 w-4" /> {MENUS.takeaway.short} menu
+              </Link>
+              <PrintButton />
+            </div>
           </div>
           <p className="mt-4 text-sm text-muted">{MENU_NOTE}</p>
           <div className="mt-4">

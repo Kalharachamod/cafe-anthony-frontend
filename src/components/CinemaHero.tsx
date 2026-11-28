@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Maximize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { EASE_OUT } from './Motion';
 import { PAGES } from '../data/pages';
 import { HeroCurves, HeroShade } from './HeroFrame';
@@ -13,38 +13,47 @@ import { POSTER, SRC, useVideoControls } from './VideoStory';
      sweeping up to the top edge on the right
    - the cafe's ad playing full width behind the words
    - kicker, three-line headline, two-line intro, two buttons
-   - a slim video control bar near the bottom
+   - a sound button near the bottom (pause is there for keyboard users)
    - bottom edge flat on the left, curving up on the right with an
      orange swoosh
-   The video starts silent (6.4) and stays still for reduced motion (1.9).
+   Browsers only let a video start silent, so the sound comes on at the
+   visitor's first tap, click or key press (while the video is on screen),
+   unless they have used the sound button themselves. It stays still for
+   reduced motion (1.9).
 ---------------------------------------------------------------- */
-
-const fmt = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
 
 export default function CinemaHero() {
   const { video, reduce, playing, setPlaying, toggle } = useVideoControls();
-  const [time, setTime] = useState(0);
-  const [dur, setDur] = useState(0);
-  // sound is off until the visitor turns it on (6.4)
+  // browsers start it silent; see the effect below for turning sound on
   const [isMuted, setIsMuted] = useState(true);
+  /** the visitor used the sound button: never change the sound for them again */
+  const chose = useRef(false);
 
+  // Sound on at the first interaction. Browsers block sound until the visitor
+  // has tapped, clicked or pressed a key, so this is the earliest it can start.
   useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    const t = () => setTime(v.currentTime);
-    const d = () => setDur(v.duration);
-    v.addEventListener('timeupdate', t);
-    v.addEventListener('loadedmetadata', d);
-    if (v.readyState >= 1) d();
-    return () => {
-      v.removeEventListener('timeupdate', t);
-      v.removeEventListener('loadedmetadata', d);
-    };
-  }, [video]);
+    if (reduce) return;
+    const events = ['pointerdown', 'keydown'] as const;
+    const stop = () => events.forEach((e) => window.removeEventListener(e, onFirst, true));
+    function onFirst(e: Event) {
+      const v = video.current;
+      // the sound / play buttons handle themselves
+      if (!v || chose.current || (e.target as Element | null)?.closest?.('[data-hero-controls]')) return stop();
+      stop();
+      const r = v.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= window.innerHeight) return; // scrolled away: stay quiet
+      v.muted = false;
+      if (v.paused) v.play().catch(() => {});
+      setIsMuted(false);
+    }
+    events.forEach((e) => window.addEventListener(e, onFirst, true));
+    return stop;
+  }, [video, reduce]);
 
   const mute = () => {
     const v = video.current;
     if (!v) return;
+    chose.current = true;
     v.muted = !v.muted;
     if (!v.muted && v.paused) v.play().catch(() => {});
     setIsMuted(v.muted);
@@ -54,20 +63,10 @@ export default function CinemaHero() {
     const v = video.current;
     if (!v) return;
     v.currentTime = 0;
+    chose.current = true;
     v.muted = false;
     setIsMuted(false);
     v.play().catch(() => {});
-  };
-  const seek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const v = video.current;
-    if (!v || !dur) return;
-    v.currentTime = (Number(e.target.value) / 1000) * dur;
-  };
-  const full = () => {
-    const v = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-    if (!v) return;
-    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-    else v.webkitEnterFullscreen?.();
   };
 
   // headline, kicker and intro are edited in the admin under Pages > Home page
@@ -156,28 +155,25 @@ export default function CinemaHero() {
       </div>
 
       {/* slim video controls, just above the bottom edge */}
-      <div className="container-x absolute inset-x-0 flex items-center gap-4 text-white" style={{ bottom: 'clamp(3.6rem, 7.7vw, 8.5rem)' }}>
-        <button type="button" onClick={toggle} aria-label={playing ? 'Pause video' : 'Play video'} className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-white/15">
+      <div data-hero-controls className="container-x absolute inset-x-0 flex items-center gap-4 text-white" style={{ bottom: 'clamp(3.6rem, 7.7vw, 8.5rem)' }}>
+        {/* pause stays for keyboard users only (WCAG 2.2.2): hidden until it gets keyboard focus */}
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? 'Pause video' : 'Play video'}
+          className="sr-only shrink-0 place-items-center rounded-full bg-black/40 transition focus:not-sr-only focus:grid focus:h-9 focus:w-9 hover:bg-white/15"
+        >
           {playing ? <Pause className="h-5 w-5 fill-white" /> : <Play className="h-5 w-5 fill-white" />}
         </button>
-        <span className="shrink-0 text-xs tabular-nums text-white/90">
-          {fmt(time)} / {fmt(dur)}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={1000}
-          value={dur ? Math.round((time / dur) * 1000) : 0}
-          onChange={seek}
-          aria-label="Video position"
-          className="video-range h-[3px] min-w-0 flex-1 cursor-pointer"
-          style={{ ['--p' as string]: `${dur ? (time / dur) * 100 : 0}%` }}
-        />
-        <button type="button" onClick={mute} aria-label={isMuted ? 'Turn sound on' : 'Mute'} className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-white/15">
+        <span className="flex-1" aria-hidden />
+        <button
+          type="button"
+          onClick={mute}
+          aria-label={isMuted ? 'Turn sound on' : 'Mute'}
+          className={`flex h-9 shrink-0 items-center justify-center gap-2 rounded-full transition hover:bg-white/15 ${isMuted ? 'bg-white/15 px-3 ring-1 ring-white/40 backdrop-blur-sm' : 'w-9'}`}
+        >
           {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-        </button>
-        <button type="button" onClick={full} aria-label="Full screen" className="hidden h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-white/15 sm:grid">
-          <Maximize className="h-5 w-5" />
+          {isMuted && <span className="text-xs font-semibold">Tap for sound</span>}
         </button>
       </div>
 

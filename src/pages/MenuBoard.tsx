@@ -5,12 +5,13 @@ import { DishModal } from '../components/Dish';
 import MenuItem from '../components/MenuItem';
 import PageHero, { heroBtn, accented } from '../components/HeroFrame';
 import { PAGES } from '../data/pages';
-import { Page, SideTitle } from '../components/ui';
+import { Accent, Page, SectionTitle, SideTitle } from '../components/ui';
 import { SITE, type Dish, type MenuKind } from '../data/site';
 import { MENUS, SECTIONS, dishesFor } from '../lib/menu';
 import { AllergyNotice, MENU_NOTE, MenuFilters, PrintButton, useMenuFilter, useSectionSpy } from '../components/MenuTools';
 import DineInMenu from './DineInMenu';
 import Garnish from '../components/Garnish';
+import Showcase from '../components/Showcase';
 
 /** Take-away gets the order-focused board; dine-in gets the restaurant menu card. */
 export default function MenuBoard({ menu }: { menu: MenuKind }) {
@@ -50,10 +51,43 @@ function TakeawayBoard({ menu }: { menu: MenuKind }) {
           </div>
         </PageHero>
       </div>
-      <h1 className="sr-only">{m.title}</h1>
+      <div className="relative container-x pt-10 sm:pt-14">
+        <Garnish kind="mint" className="-top-6 right-[2%] w-40" rotate={-12} />
+        <SectionTitle sub={m.blurb}>
+          {m.short} <Accent>Menu</Accent>
+        </SectionTitle>
+      </div>
 
-      {/* ---------- full menu ---------- */}
-      <section className="relative pb-16 pt-4" aria-labelledby="full-menu">
+      {/* "Food Zone" showcase: section tabs, dish on a plate, dish pills */}
+      <section className="no-print relative container-x pb-10 pt-6" aria-label={`${m.title} showcase`}>
+        <Garnish kind="mint" className="bottom-10 left-[1%] w-36" rotate={14} />
+        <Showcase
+          list={shown}
+          label={m.title}
+          onOpen={setOpen}
+          onClear={f.clear}
+          toolbar={
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+              <div className="min-w-0 flex-1">
+                <MenuFilters f={f} />
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Link to={MENUS[other].path} className="btn border border-ink/15 !px-4 !py-2.5 text-sm hover:border-brand hover:text-brand">
+                  <ArrowLeftRight className="h-4 w-4" /> {MENUS[other].short} menu
+                </Link>
+                <PrintButton />
+              </div>
+            </div>
+          }
+        />
+        <p className="mt-4 text-center text-sm text-muted">Tap a plate for the details · {MENU_NOTE}</p>
+        <div className="mx-auto mt-6 max-w-[68rem]">
+          <AllergyNotice />
+        </div>
+      </section>
+
+      {/* ---------- full menu: printed only (Print / PDF, 5.20); on screen the showcase above shows every dish ---------- */}
+      <section className="print-only relative pb-16 pt-4" aria-labelledby="full-menu">
         <Garnish kind="cinnamon" className="-top-20 right-[1%] w-44" rotate={21} />
         <Garnish kind="walnuts" className="left-[1%] top-[18%] w-32" rotate={1} />
         <Garnish kind="cinnamon" className="right-0 top-[36%] w-44" rotate={1} />
@@ -69,17 +103,6 @@ function TakeawayBoard({ menu }: { menu: MenuKind }) {
               </SideTitle>
               <p className="mt-2 max-w-xl text-sm text-muted">{MENU_NOTE}</p>
             </div>
-            <div className="no-print flex flex-wrap gap-2">
-              <Link to={MENUS[other].path} className="btn border border-ink/15 !px-4 !py-2.5 text-sm hover:border-brand hover:text-brand">
-                <ArrowLeftRight className="h-4 w-4" /> {MENUS[other].short} menu
-              </Link>
-              <PrintButton />
-            </div>
-          </div>
-
-          {/* search + dietary filter */}
-          <div className="mt-6">
-            <MenuFilters f={f} />
           </div>
 
           <div className="mt-6">

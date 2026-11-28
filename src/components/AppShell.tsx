@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Bell, Download, RefreshCw, Share, SquarePlus, WifiOff, X } from 'lucide-react';
+import { Bell, RefreshCw, Share, SquarePlus, WifiOff, X } from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
 import { apiConnected, savePushSubscription } from '../lib/api';
 import { EASE_OUT } from './Motion';
@@ -11,29 +11,14 @@ import InstallDialog from './InstallDialog';
    Installable-app pieces shown on every page (requirements 11.x):
    - "new version ready, tap Refresh" (11.8, 11.9)
    - offline notice (11.5, 11.6)
-   - install invitation 10 seconds after arriving; once closed, not asked again for 7 days (11.4)
+   - "Install app" in the navbar next to Call Us, always available until the app is installed (11.1, 11.4);
+     the navbar shows the button, this file does the installing
    Plus <PushOptIn/> for the footer (11.10, 11.11).
 ---------------------------------------------------------------- */
 
-const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIOS = () => typeof navigator !== 'undefined' && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-const store = {
-  get: (k: string) => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set: (k: string, v: string) => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      /* private mode */
-    }
-  },
-};
 
 const pill = 'pointer-events-auto flex items-center gap-3 rounded-2xl bg-[#36180e] px-4 py-3 text-sm text-white shadow-[0_20px_40px_-16px_rgba(0,0,0,0.55)]';
 
@@ -69,27 +54,52 @@ export function useOnline() {
   return online;
 }
 
-/* ---------- 11.4: install invitation ---------- */
+/* ---------- 11.1 / 11.4: install button ---------- */
+// The button lives in the navbar; it reads this shared state and calls openInstall().
+let installVisible = false;
+let installHandler: (() => void) | null = null;
+const installSubs = new Set<() => void>();
+/** start installing (called by the navbar's "Install app" button) */
+export function openInstall() {
+  installHandler?.();
+}
+/** true while the site can be installed (hidden once it is) */
+export function useInstallButton() {
+  const [v, setV] = useState(installVisible);
+  useEffect(() => {
+    const f = () => setV(installVisible);
+    installSubs.add(f);
+    f();
+    return () => {
+      installSubs.delete(f);
+    };
+  }, []);
+  return v;
+}
+
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-/** after the visitor closes the invitation, don't ask again for this many days (11.4) */
-const SNOOZE = 'ca-install-snoozed-until';
-const SNOOZE_DAYS = 7;
-/** how long after arriving the invitation appears */
-const DELAY_MS = 10_000;
 
 function useInstall() {
   const { pathname } = useLocation();
   const [evt, setEvt] = useState<InstallEvent | null>(null);
-  const [show, setShow] = useState(false);
   const [ios] = useState(() => isIOS());
-  const [dismissed, setDismissed] = useState(() => Number(store.get(SNOOZE) ?? 0) > Date.now());
+  // pages are also pre-rendered on the server (no window there): check once in the browser
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => {
+    if (isStandalone()) setInstalled(true);
+  }, []);
+  /** the instructions box (iPhone, or a phone that can't install in one tap) */
+  const [help, setHelp] = useState(false);
 
   useEffect(() => {
     const on = (e: Event) => {
-      e.preventDefault(); // we show our own invitation later
+      e.preventDefault(); // installing starts from our own button
       setEvt(e as InstallEvent);
     };
-    const done = () => setShow(false);
+    const done = () => {
+      setInstalled(true);
+      setHelp(false);
+    };
     window.addEventListener('beforeinstallprompt', on);
     window.addEventListener('appinstalled', done);
     return () => {
@@ -98,44 +108,28 @@ function useInstall() {
     };
   }, []);
 
-  // shown 10 seconds after the visitor arrives (not instantly); once closed, not again for SNOOZE_DAYS
-  const [due, setDue] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setDue(true), DELAY_MS);
-    return () => clearTimeout(t);
-  }, []);
-  useEffect(() => {
-    if (!due || dismissed || isStandalone()) return;
-    setShow(true);
-  }, [due, dismissed, evt, ios]);
-
-  const dismiss = () => {
-    store.set(SNOOZE, String(Date.now() + SNOOZE_DAYS * 864e5));
-    setDismissed(true);
-    setShow(false);
-  };
   const installHere = async () => {
     if (!evt) return;
     await evt.prompt();
-    const { outcome } = await evt.userChoice;
-    if (outcome !== 'accepted') dismiss();
+    await evt.userChoice;
     setEvt(null);
-    setShow(false);
   };
   // on a computer, Install opens the choices (this computer, or scan a QR code for a phone)
   const [choices, setChoices] = useState(false);
   const phone = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-  // phone with one-tap install: install straight away; computers always get the choices (install here or QR)
-  const install = () => (phone && evt ? installHere() : setChoices(true));
-  // don't cover the quote form while someone is filling it in
+  const install = () => {
+    if (phone && evt) return void installHere(); // Android: one tap
+    if (phone) return setHelp((h) => !h); // iPhone / other phones: show how
+    setChoices(true); // computer: install here or scan a QR code
+  };
+  // don't cover the quote form's buttons with the help box while someone is filling it in
   const busy = pathname.startsWith('/catering/quote');
   return {
-    show: show && !busy && !choices,
+    button: !installed,
+    help: help && !busy,
     ios: ios && !evt,
-    /** a phone whose browser can't install in one tap: show menu instructions instead of a button */
-    phoneManual: phone && !ios && !evt,
     install,
-    dismiss,
+    closeHelp: () => setHelp(false),
     choices,
     closeChoices: () => setChoices(false),
     installHere: evt ? () => (setChoices(false), installHere()) : null,
@@ -146,6 +140,14 @@ export default function AppShell() {
   const online = useOnline();
   const up = useUpdate();
   const inst = useInstall();
+  // share with the navbar button
+  useEffect(() => {
+    installHandler = inst.install;
+    if (installVisible !== inst.button) {
+      installVisible = inst.button;
+      installSubs.forEach((f) => f());
+    }
+  });
 
   return (
     <div className="no-print pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] flex flex-col items-center gap-3 px-4" aria-live="polite">
@@ -170,9 +172,11 @@ export default function AppShell() {
           </motion.div>
         )}
 
-        {inst.show && !up.refresh && (
+        {/* how to install, shown after tapping the button on a phone that can't install in one tap */}
+        {inst.help && (
           <motion.div
-            key="install"
+            key="install-help"
+            id="install-help"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
@@ -192,27 +196,21 @@ export default function AppShell() {
                   </span>
                   . Our menus open in one tap, even with no signal.
                 </p>
-              ) : inst.phoneManual ? (
+              ) : (
                 <p className="mt-1 text-[13px] leading-relaxed text-white/80">
                   Open your browser menu <span className="font-bold">⋮</span> and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>. Our menus open in one tap, even with
                   no signal.
                 </p>
-              ) : (
-                <>
-                  <p className="mt-1 text-[13px] leading-relaxed text-white/80">Our menus open in one tap, even with no signal.</p>
-                  <button type="button" onClick={inst.install} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#ff6b2c] px-3.5 py-1.5 text-[13px] font-semibold">
-                    <Download className="h-3.5 w-3.5" /> Install
-                  </button>
-                </>
               )}
             </div>
-            <button type="button" onClick={inst.dismiss} aria-label="Not now" className="text-white/70 hover:text-white">
+            <button type="button" onClick={inst.closeHelp} aria-label="Close" className="text-white/70 hover:text-white">
               <X className="h-4 w-4" />
             </button>
           </motion.div>
         )}
       </AnimatePresence>
       <InstallDialog open={inst.choices} onClose={inst.closeChoices} onInstallHere={inst.installHere} />
+
     </div>
   );
 }

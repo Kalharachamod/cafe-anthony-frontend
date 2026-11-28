@@ -10,7 +10,6 @@ import { EASE_OUT } from './Motion';
    open the site on a phone and add it to the home screen there.
 ---------------------------------------------------------------- */
 
-const isLocal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 export default function InstallDialog({ open, onClose, onInstallHere }: { open: boolean; onClose: () => void; onInstallHere: (() => void) | null }) {
   const [qr, setQr] = useState('');
@@ -87,9 +86,6 @@ export default function InstallDialog({ open, onClose, onInstallHere }: { open: 
                 <p className="mt-3 text-[13px] leading-relaxed text-[#2a1a12]/70">
                   Scan with your phone camera, then choose <strong>Add to Home Screen</strong> (iPhone: Share button; Android: menu or Install).
                 </p>
-                {isLocal() && (
-                  <p className="mt-2 text-[12px] leading-relaxed text-[#c4470f]">This code points to localhost, which a phone can&apos;t open. It works on the live site, or open this page by its network address to test.</p>
-                )}
               </div>
             </div>
           </motion.div>
