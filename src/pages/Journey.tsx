@@ -1,5 +1,5 @@
-import { motion, useScroll } from 'framer-motion';
-import { useRef } from 'react';
+import { motion, useScroll, type MotionValue } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CalendarHeart, ConciergeBell, Leaf, Store, Users, type LucideIcon } from 'lucide-react';
 import { Img } from '../components/Dish';
@@ -16,7 +16,8 @@ import Garnish from '../components/Garnish';
    Our Journey (requirements 4.1 to 4.8):
    - timeline from opening in 2016 to the 2026 anniversary (4.1)
    - each milestone: date, title, short text, optional photo or video (4.2)
-   - vertical on phones, a wider two-sided roadmap on desktop (4.3)
+   - a winding S-curve down the middle on every screen size,
+     with milestones zigzagging on alternate sides (4.3)
    - milestones appear on scroll; the line fills to show progress (4.5)
    - the anniversary stands out as the end point (4.6)
    - milestones live in src/data/journey.ts (4.7, admin area to come)
@@ -49,39 +50,113 @@ function BayLeaf({ className = '', flip = false }: { className?: string; flip?: 
 }
 
 /* ---------- one milestone ---------- */
-function Chapter({ m, k }: { m: Milestone; k: number }) {
+// Every screen size: milestones alternate sides of the winding line down the middle (photo
+// left / words right, then the other way round), and the marker swings left and right with
+// the curve. Phones get the same zigzag, scaled down.
+function Chapter({ m, k, markerRef }: { m: Milestone; k: number; markerRef: (el: HTMLSpanElement | null) => void }) {
   const Icon = ICONS[k % ICONS.length];
+  const flip = k % 2 === 1; // words on the left, photo on the right
   return (
-    <li className="relative grid items-center gap-6 pl-16 sm:pl-24 lg:grid-cols-[20rem_1fr] lg:gap-24 lg:pl-0">
+    <li className="relative grid grid-cols-2 items-center gap-x-14 sm:gap-x-28 lg:gap-x-56">
       {/* marker on the line */}
-      <span className="absolute left-0 top-10 z-10 grid h-12 w-12 place-items-center rounded-full border-2 border-brand bg-bg text-brand shadow-[0_0_0_8px_rgb(var(--bg))] sm:left-1 sm:h-16 sm:w-16 lg:left-[23rem] lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2" aria-hidden>
-        <Icon className="h-5 w-5 sm:h-7 sm:w-7" strokeWidth={1.75} />
+      <span
+        ref={markerRef}
+        className={`absolute top-1/2 z-10 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-brand bg-bg text-brand shadow-[0_0_0_6px_rgb(var(--bg))] sm:h-14 sm:w-14 lg:h-16 lg:w-16 lg:shadow-[0_0_0_8px_rgb(var(--bg))] ${
+          flip
+            ? 'left-[calc(50%_+_0.9rem)] sm:left-[calc(50%_+_2rem)] lg:left-[calc(50%_+_4.5rem)]'
+            : 'left-[calc(50%_-_0.9rem)] sm:left-[calc(50%_-_2rem)] lg:left-[calc(50%_-_4.5rem)]'
+        }`}
+        aria-hidden
+      >
+        <Icon className="h-4 w-4 sm:h-6 sm:w-6 lg:h-7 lg:w-7" strokeWidth={1.75} />
       </span>
 
-      <motion.div {...reveal()} className="lg:order-2">
-        <p className="font-serif text-4xl font-bold text-brand sm:text-5xl">{m.date}</p>
-        <h2 className="mt-2 font-serif text-2xl font-bold leading-tight sm:text-3xl">{m.title}</h2>
-        <p className={`mt-3 max-w-md text-[14px] leading-relaxed text-ink/75 sm:text-base `}>{m.text}</p>
+      <motion.div {...reveal()} className={flip ? 'col-start-1 row-start-1 text-right' : 'col-start-2 row-start-1'}>
+        <p className="font-serif text-xl font-bold leading-tight text-brand sm:text-4xl lg:text-5xl">{m.date}</p>
+        <h2 className="mt-1 font-serif text-[15px] font-bold leading-snug sm:mt-2 sm:text-2xl lg:text-3xl">{m.title}</h2>
+        <p className={`mt-1.5 max-w-md text-[12px] leading-snug text-ink/75 sm:mt-3 sm:text-[15px] sm:leading-relaxed lg:text-base ${flip ? 'ml-auto' : ''}`}>{m.text}</p>
       </motion.div>
 
       {(m.video || m.image) && (
-        <motion.div {...reveal(1)} className={`overflow-hidden rounded-[1.5rem] shadow-[0_24px_50px_-28px_rgba(60,30,10,0.6)] lg:order-1`}>
+        <motion.div
+          {...reveal(1)}
+          className={`relative row-start-1 rounded-2xl shadow-[0_24px_50px_-28px_rgba(60,30,10,0.6)] sm:rounded-[1.5rem] ${flip ? 'col-start-2' : 'col-start-1'}`}
+        >
+          {/* phones and tablets: every other photo gets a garnish on its outer top corner */}
+          {k % 2 === 0 && (
+            <Garnish fixed kind={(['mint', 'walnuts', 'cinnamon'] as const)[(k / 2) % 3]} className="-left-3 -top-4 z-20 w-14 sm:w-20 lg:hidden" rotate={[-14, 6, 20][(k / 2) % 3]} />
+          )}
+          <div className="overflow-hidden rounded-2xl sm:rounded-[1.5rem]">
           {m.video ? (
-            <video controls muted playsInline preload="none" poster={m.video.poster} className="aspect-[16/10] w-full bg-black object-cover">
+            <video controls muted playsInline preload="none" poster={m.video.poster} className="aspect-[4/5] w-full bg-black object-cover sm:aspect-[16/10]">
               <source src={m.video.src} type="video/mp4" />
             </video>
           ) : (
             <Img
               src={m.image!}
               alt=""
-              sizes="(max-width: 1024px) 85vw, 520px"
-              className="aspect-[16/10] w-full object-cover transition-transform duration-[1.2s] hover:scale-105"
+              sizes="(max-width: 640px) 42vw, (max-width: 1024px) 40vw, 520px"
+              className="aspect-[4/5] w-full sm:aspect-[16/10] object-cover transition-transform duration-[1.2s] hover:scale-105"
               style={{ objectPosition: m.focus ?? '50% 50%' }}
             />
           )}
+          </div>
         </motion.div>
       )}
     </li>
+  );
+}
+
+/* ---------- the winding line through the markers ---------- */
+/**
+ * Draws an S-shaped line through the centre of every marker (measured from the page,
+ * so it follows the real layout), plus an orange copy that fills as the visitor
+ * scrolls (4.5). The markers swing left and right, so the line snakes between them on
+ * every screen size.
+ */
+function WindingLine({ track, markers, progress }: { track: React.RefObject<HTMLDivElement>; markers: React.MutableRefObject<(HTMLSpanElement | null)[]>; progress: MotionValue<number> }) {
+  const [shape, setShape] = useState<{ d: string; w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    const box = track.current;
+    if (!box) return;
+    const draw = () => {
+      const b = box.getBoundingClientRect();
+      const pts = markers.current
+        .filter((el): el is HTMLSpanElement => !!el)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return [r.left + r.width / 2 - b.left, r.top + r.height / 2 - b.top] as const;
+        });
+      if (!pts.length) return;
+      let d = `M ${pts[0][0]} 0 L ${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[i + 1];
+        const h = (y2 - y1) / 2;
+        // vertical at each marker, so the line swings smoothly from one side to the other
+        d += ` C ${x1} ${y1 + h}, ${x2} ${y2 - h}, ${x2} ${y2}`;
+      }
+      const [xl] = pts[pts.length - 1];
+      d += ` L ${xl} ${b.height}`;
+      setShape({ d, w: b.width, h: b.height });
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(box);
+    window.addEventListener('resize', draw);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', draw);
+    };
+  }, [track, markers]);
+
+  if (!shape) return null;
+  return (
+    <svg className="pointer-events-none absolute inset-0 overflow-visible" width={shape.w} height={shape.h} viewBox={`0 0 ${shape.w} ${shape.h}`} aria-hidden>
+      <path d={shape.d} fill="none" stroke="rgb(var(--brand) / 0.15)" strokeWidth={3} strokeLinecap="round" />
+      <motion.path d={shape.d} fill="none" stroke="rgb(var(--brand))" strokeWidth={3} strokeLinecap="round" style={{ pathLength: progress }} />
+    </svg>
   );
 }
 
@@ -90,6 +165,7 @@ export default function Journey() {
   const finale = MILESTONES.find((m) => m.anniversary);
   // progress along the journey (4.5): the line fills as the visitor scrolls
   const track = useRef<HTMLDivElement>(null);
+  const markers = useRef<(HTMLSpanElement | null)[]>([]);
   const { scrollYProgress } = useScroll({ target: track, offset: ['start 70%', 'end 70%'] });
   const first = MILESTONES[0]?.date.match(/\d{4}/)?.[0] ?? String(SITE.since);
   const last = finale?.date.match(/\d{4}/)?.[0] ?? '';
@@ -101,7 +177,7 @@ export default function Journey() {
         kicker={PAGES.journey.hero.kicker ?? ''}
         title={PAGES.journey.hero.title ? accented(PAGES.journey.hero.title) : <>{first} <HeroAccent>to</HeroAccent> {last}</>}
         text={PAGES.journey.hero.text}
-        image={PAGES.journey.hero.image?.src ?? "/images/hd/journey-opening"}
+        image={PAGES.journey.hero.image?.src ?? "/images/our-journey/ourJourney_Milestones_img1"}
       />
 
       {/* ---------- chapters ---------- */}
@@ -112,17 +188,12 @@ export default function Journey() {
         <Garnish kind="cinnamon" className="left-0 top-[68%] w-44" rotate={-17} />
         <Garnish kind="mint" className="right-[2%] top-[88%] w-32" rotate={-22} />
         <SectionTitle sub={PAGES.journey.timeline.sub}>{withAccent(PAGES.journey.timeline.title, Accent)}</SectionTitle>
-        <div ref={track} className="relative mx-auto mt-14 max-w-5xl">
-          {/* the line: down the left on phones, down the middle on desktop; the orange fill shows progress */}
-          <span className="absolute bottom-0 left-6 top-0 w-[3px] -translate-x-1/2 rounded-full bg-brand/15 sm:left-9 lg:left-[23rem]" aria-hidden />
-          <motion.span
-            style={{ scaleY: scrollYProgress }}
-            className="absolute bottom-0 left-6 top-0 w-[3px] origin-top -translate-x-1/2 rounded-full bg-brand sm:left-9 lg:left-[23rem]"
-            aria-hidden
-          />
-          <ol className="space-y-16 lg:space-y-20">
+        <div ref={track} className="relative mx-auto mt-14 max-w-6xl">
+          {/* the winding line snaking down the middle on every screen size; the orange fill shows progress */}
+          <WindingLine track={track} markers={markers} progress={scrollYProgress} />
+          <ol className="space-y-12 sm:space-y-16 lg:space-y-24">
             {chapters.map((m, k) => (
-              <Chapter key={m.id} m={m} k={k} />
+              <Chapter key={m.id} m={m} k={k} markerRef={(el) => (markers.current[k] = el)} />
             ))}
           </ol>
         </div>
@@ -153,7 +224,7 @@ export default function Journey() {
               <div className="flex flex-col items-center">
                 <span
                   className="block bg-cover bg-center bg-clip-text font-serif text-[8.5rem] font-bold leading-[0.8] tracking-[-0.04em] text-transparent [filter:drop-shadow(0_14px_20px_rgba(120,40,0,0.35))] sm:text-[12rem] lg:text-[13rem]"
-                  style={{ backgroundImage: 'url(/images/hd/w-pizza.webp)', WebkitBackgroundClip: 'text' }}
+                  style={{ backgroundImage: 'url(/images/our-journey/ourJourney_TenYears_img1.webp)', WebkitBackgroundClip: 'text' }}
                   aria-hidden
                 >
                   10

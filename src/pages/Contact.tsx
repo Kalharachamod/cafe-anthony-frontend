@@ -9,8 +9,9 @@ import { Card, Page } from '../components/ui';
 import { DAY_NAMES, HOURS, SITE } from '../data/site';
 import { fmtHour } from '../hooks/useOpenStatus';
 import Garnish from '../components/Garnish';
+import { QuoteRejectedError, apiConnected, sendMessage } from '../lib/api';
 
-const HD = '/images/hd/';
+/** Also listed in the backend (MessageService.SUBJECTS): change both together. */
 const SUBJECTS = ['Reservation enquiry', 'Takeaway order', 'Feedback', 'Catering question', 'General enquiry'];
 
 /** "Tue 2 PM – 9 PM · Wed – Sun 11 AM – 9 PM · Mon closed", built from HOURS. */
@@ -53,40 +54,82 @@ const field =
   'w-full rounded-xl border border-ink/15 bg-surface px-4 py-3 text-[14px] text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/15';
 
 /* ------------------------------ form ------------------------------ */
-function MessageForm() {
-  const [sent, setSent] = useState(false);
+type SendState = { kind: 'idle' | 'sending' | 'failed' } | { kind: 'sent'; email: string } | { kind: 'mailto' };
 
-  // No server: the message is handed to the visitor's own email app,
-  // addressed to the cafe and already filled in.
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+function MessageForm() {
+  const [state, setState] = useState<SendState>({ kind: 'idle' });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [startedAt] = useState(() => Date.now());
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const name = String(f.get('name')).trim();
-    const email = String(f.get('email')).trim();
-    const subject = String(f.get('subject'));
-    const message = String(f.get('message')).trim();
-    const body = `${message}\n\nFrom: ${name}\n${email}`;
-    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`${subject}: ${name}`)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    if (state.kind === 'sending') return;
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    const msg = {
+      name: String(f.get('name')).trim(),
+      email: String(f.get('email')).trim(),
+      subject: String(f.get('subject')),
+      message: String(f.get('message')).trim(),
+      website: String(f.get('website') ?? ''), // hidden: only bots fill it in
+      startedAt,
+    };
+    // Without a backend, hand the message to the visitor's own email app, addressed to the cafe
+    if (!apiConnected) {
+      const body = `${msg.message}\n\nFrom: ${msg.name}\n${msg.email}`;
+      window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`${msg.subject}: ${msg.name}`)}&body=${encodeURIComponent(body)}`;
+      setState({ kind: 'mailto' });
+      return;
+    }
+    setErrors({});
+    setState({ kind: 'sending' });
+    try {
+      await sendMessage(msg);
+      form.reset();
+      setState({ kind: 'sent', email: msg.email });
+    } catch (err) {
+      if (err instanceof QuoteRejectedError) {
+        const { _form, ...fields } = err.errors;
+        setErrors(fields);
+        const first = Object.keys(fields)[0];
+        if (first) document.getElementById(`c-${first}`)?.focus();
+        setState({ kind: first ? 'idle' : 'failed' });
+        if (_form && !first) console.warn(_form);
+      } else {
+        setState({ kind: 'failed' });
+      }
+    }
   };
+
+  const err = (k: string) =>
+    errors[k] && (
+      <p id={`c-${k}-err`} className="mt-1.5 text-[13px] font-semibold text-chili">
+        {errors[k]}
+      </p>
+    );
+  const aria = (k: string) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? `c-${k}-err` : undefined });
 
   return (
     <form onSubmit={submit} className="mt-7 grid flex-1 gap-5 sm:grid-cols-2 lg:grid-rows-[auto_auto_1fr_auto]">
+      {/* honeypot: hidden from people, bots fill it in */}
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute left-[-9999px] h-0 w-0 opacity-0" />
       <div>
         <FieldLabel icon={User} htmlFor="c-name">Your Name</FieldLabel>
-        <input id="c-name" name="name" required autoComplete="name" placeholder="Enter your name" className={field} />
+        <input id="c-name" name="name" required autoComplete="name" placeholder="Enter your name" className={field} {...aria('name')} />
+        {err('name')}
       </div>
       <div>
         <FieldLabel icon={Mail} htmlFor="c-email">Your Email</FieldLabel>
         <div className="relative">
           <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input id="c-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="Enter your email" className={`${field} pl-11`} />
+          <input id="c-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="Enter your email" className={`${field} pl-11`} {...aria('email')} />
         </div>
+        {err('email')}
       </div>
       <div className="sm:col-span-2">
         <FieldLabel icon={List} htmlFor="c-subject">Subject</FieldLabel>
         <div className="relative">
-          <select id="c-subject" name="subject" required defaultValue="" className={`${field} cursor-pointer appearance-none pr-11 invalid:text-muted/80`}>
+          <select id="c-subject" name="subject" required defaultValue="" className={`${field} cursor-pointer appearance-none pr-11 invalid:text-muted/80`} {...aria('subject')}>
             <option value="" disabled>
               Select a subject
             </option>
@@ -96,26 +139,43 @@ function MessageForm() {
           </select>
           <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/70" />
         </div>
+        {err('subject')}
       </div>
       <div className="flex flex-col sm:col-span-2">
         <FieldLabel icon={MessageSquareText} htmlFor="c-message">Message</FieldLabel>
-        <textarea id="c-message" name="message" required rows={5} placeholder="Type your message here..." className={`${field} min-h-[8.5rem] flex-1 resize-y`} />
+        <textarea id="c-message" name="message" required rows={5} maxLength={5000} placeholder="Type your message here..." className={`${field} min-h-[8.5rem] flex-1 resize-y`} {...aria('message')} />
+        {err('message')}
       </div>
       <div className="sm:col-span-2">
-        <button type="submit" className="btn-primary w-full !py-4 text-base shadow-[0_14px_30px_-12px_rgb(var(--brand)/0.7)]">
-          <Send className="h-5 w-5" /> Send Message
+        <button
+          type="submit"
+          disabled={state.kind === 'sending'}
+          aria-busy={state.kind === 'sending'}
+          className="btn-primary w-full !py-4 text-base shadow-[0_14px_30px_-12px_rgb(var(--brand)/0.7)] disabled:opacity-70"
+        >
+          <Send className="h-5 w-5" /> {state.kind === 'sending' ? 'Sending…' : 'Send Message'}
         </button>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
-            key={sent ? 'sent' : 'note'}
+            key={state.kind}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="mt-3 text-center text-[13px] text-muted"
+            className={`mt-3 text-center text-[13px] ${state.kind === 'sent' ? 'font-semibold text-leaf' : state.kind === 'failed' ? 'text-chili' : 'text-muted'}`}
             role="status"
           >
-            {sent ? (
+            {state.kind === 'sent' ? (
+              <>Thanks, your message is on its way. We&apos;ve sent a confirmation to {state.email} and will reply there.</>
+            ) : state.kind === 'mailto' ? (
               'Your email app should now be open with the message ready. Just press send.'
+            ) : state.kind === 'failed' ? (
+              <>
+                We couldn&apos;t send your message. Please try again, or call us on{' '}
+                <a href={SITE.phoneHref} className="font-semibold text-brand">
+                  {SITE.phone}
+                </a>
+                .
+              </>
             ) : (
               <span className="text-[14px] text-ink/80">
                 Or reach us directly at{' '}
@@ -146,7 +206,7 @@ export default function Contact() {
         kicker={PAGES.contact.hero.kicker ?? ''}
         title={accented(PAGES.contact.hero.title ?? '')}
         text={PAGES.contact.hero.text}
-        image={PAGES.contact.hero.image?.src ?? HD + 'w-cafe-terrace'}
+        image={PAGES.contact.hero.image?.src ?? '/images/contact-us/contactUs_Hero_img1'}
       >
         <ul className="flex flex-wrap items-center gap-y-3 sm:divide-x sm:divide-white/20">
           {[
@@ -210,13 +270,17 @@ export default function Contact() {
                   </span>
                 </li>
               </ul>
+              <div className="relative">
+              {/* phones and tablets: a garnish resting on the photo corner */}
+              <Garnish fixed kind="mint" className="-right-2 -top-4 z-20 w-16 lg:hidden" rotate={-14} />
               <div className="relative overflow-hidden rounded-2xl shadow-[0_18px_40px_-22px_rgba(0,0,0,0.5)]">
                 <Img
-                  src={HD + 'contact-interior'}
+                  src={'/images/contact-us/contactUs_ContactInfo_img1'}
                   alt="A warm cafe dining room with wooden tables"
                   sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 300px"
                   className="aspect-[4/3] h-full w-full object-cover transition-transform duration-[1.5s] hover:scale-105 sm:aspect-[4/5]"
                 />
+              </div>
               </div>
             </div>
           </Card>

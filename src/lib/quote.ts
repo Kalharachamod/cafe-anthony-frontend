@@ -58,14 +58,12 @@ export type Quote = {
   dietNotes: string;
   // 5 · budget
   budget: string;
-  depositAck: boolean;
   invoice: string;
   abn: string;
   // 6 · additional
   theme: string;
   heardFrom: string;
   // 7 · confirm
-  terms: boolean;
   marketing: boolean;
 };
 
@@ -104,12 +102,10 @@ export const EMPTY: Quote = {
   allergyDetails: '',
   dietNotes: '',
   budget: '',
-  depositAck: false,
   invoice: '',
   abn: '',
   theme: '',
   heardFrom: '',
-  terms: false,
   marketing: false,
 };
 
@@ -215,12 +211,10 @@ export function validateStep(step: number, q: Quote): Errors {
 
   if (step === 4) {
     if (!q.budget) e.budget = 'Choose an approximate budget.';
-    if (!q.depositAck) e.depositAck = 'Please tick to confirm you understand the deposit.';
     if (!q.invoice) e.invoice = 'Do you need a tax invoice?';
     if (v.abn && !validAbn(q.abn)) e.abn = 'That ABN is not valid. It should be 11 digits, e.g. 51 824 753 556.';
   }
 
-  if (step === 6 && !q.terms) e.terms = 'Please agree to the terms and cancellation policy to send your request.';
 
   return e;
 }
@@ -351,7 +345,6 @@ export function summary(q: Quote): { step: number; title: string; rows: [string,
       title: STEPS[4],
       rows: [
         ['Budget', t(q.budget)],
-        ['Deposit understood', yes(q.depositAck)],
         ['Tax invoice', t(q.invoice)],
         ...(v.abn ? ([['ABN', t(q.abn)]] as [string, string][]) : []),
       ],

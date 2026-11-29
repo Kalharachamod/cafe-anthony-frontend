@@ -94,7 +94,7 @@ export function CateringTeaser() {
             </>
           }
           text="Weddings, birthdays, office lunches and cultural celebrations. We bring the Sri Lankan feast, from drop-off trays to our food truck on site."
-          image="/images/hd/w-buffet"
+          image="/images/event-catering/eventCatering_Hero_img1"
           imageAlt="Catering trays of grilled meats and sides"
         >
           <Link to="/catering" className={bandBtn}>
@@ -113,7 +113,7 @@ export function JourneyTeaser() {
       {/* full width, edge to edge */}
       <motion.div {...view()}>
         <Link to="/our-journey" className="group relative flex min-h-[16rem] items-end overflow-hidden text-white sm:min-h-[19rem]">
-          <Img src="/images/hd/w-sharing" alt="" sizes="100vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
+          <Img src="/images/home/home_JourneyBanner_img1" alt="" sizes="100vw" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.5s] group-hover:scale-105" />
           <span className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" aria-hidden />
           <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" aria-hidden />
           <span className="container-x relative block pb-8 sm:pb-10">

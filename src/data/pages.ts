@@ -8,7 +8,6 @@
 export type Photo = { src: string; alt: string };
 export type Hero = { kicker?: string; title?: string; text?: string; image?: Photo };
 
-const HD = '/images/hd/';
 
 export const PAGES = {
   home: {
@@ -24,13 +23,13 @@ export const PAGES = {
       kicker: 'About us',
       title: 'Only *Quality* Food',
       text: 'At Cafe Anthony, we are passionate about serving fresh, authentic Sri Lankan meals made with the finest ingredients, warm service, and a true love for great food.',
-      image: { src: HD + 'w-green-cafe', alt: 'The Cafe Anthony dining room' },
+      image: { src: '/images/about-us/aboutUs_Hero_img1', alt: 'The Cafe Anthony dining room' },
     } as Hero,
     story: {
       kicker: 'Our story',
       title: 'Welcome to *Café* Anthony',
       text: 'Cafe Anthony began in August 2016 with a simple idea: to serve the best of authentic Sri Lankan cuisine, cooked and presented professionally in a warm, family-run atmosphere. What started as a small kitchen on Magill Road has grown into a favourite spot for food lovers who value taste, quality and great service.',
-      image: { src: HD + 'about-chef', alt: 'A chef carefully plating a dish' } as Photo | undefined,
+      image: { src: '/images/about-us/aboutUs_OurStory_img1', alt: 'A chef carefully plating a dish' } as Photo | undefined,
     },
     values: {
       title: 'What We *Stand For*',
@@ -46,9 +45,9 @@ export const PAGES = {
       title: 'The Cafe Anthony *Family*',
       text: 'A small, passionate family team led by Head Chef Anton Fernando: the hands behind every steak, pasta and dessert, dedicated to giving you the best dining experience.',
       photos: [
-        { image: { src: HD + 'kitchen-plating', alt: 'Plating up in a busy kitchen' } },
-        { image: { src: HD + 'kitchen-pass', alt: 'A chef working at the pass' } },
-        { image: { src: HD + 'kitchen-flame', alt: 'Flames rising from a pan on the stove' } },
+        { image: { src: '/images/about-us/aboutUs_Team_img1', alt: 'Plating up in a busy kitchen' } },
+        { image: { src: '/images/about-us/aboutUs_Team_img2', alt: 'A chef working at the pass' } },
+        { image: { src: '/images/about-us/aboutUs_Team_img3', alt: 'Flames rising from a pan on the stove' } },
       ] as { image?: Photo }[],
     },
     gallery: { title: 'Inside Cafe *Anthony*', sub: 'A look inside our cafe and kitchen.' },
@@ -58,7 +57,7 @@ export const PAGES = {
       kicker: 'Our journey',
       title: '',
       text: 'From a small family kitchen on Magill Road to ten years of good food and good mood. Scroll through the milestones that made Cafe Anthony.',
-      image: { src: HD + 'journey-opening', alt: 'Cafe Anthony on its opening day' },
+      image: { src: '/images/our-journey/ourJourney_Milestones_img1', alt: 'Cafe Anthony on its opening day' },
     } as Hero,
     timeline: { title: 'Our Story *So Far*', sub: 'The milestones since our first day on Magill Road.' },
     finale: { kicker: 'The next chapter' },
@@ -68,19 +67,19 @@ export const PAGES = {
       kicker: 'Our menus',
       title: 'How would you like to *eat?*',
       text: "Choose a menu below. Our take-away and dine-in menus can differ in dishes and prices, so each one shows the right price for how you're eating. All prices are in Australian dollars and include GST.",
-      image: { src: HD + 'w-mixed-grill', alt: 'A mixed grill platter' },
+      image: { src: '/images/menu/menu_Hero_img1', alt: 'A mixed grill platter' },
     } as Hero,
     takeawayHero: {
       kicker: 'Take-away menu',
       title: 'Off the *Grill*',
       text: 'Char-grilled favourites, prepared fresh and packed for you to enjoy at home.',
-      image: { src: HD + 'w-steak-frites', alt: 'Steak frites' },
+      image: { src: '/images/menu/menu_Dishes_img6', alt: 'Steak frites' },
     } as Hero,
     dineInHero: {
       kicker: 'Dine-in menu',
       title: 'Dine-in *Menu*',
       text: 'A relaxed dining experience with our full menu, served fresh at Cafe Anthony.',
-      image: { src: HD + 'w-fine-dining', alt: 'Guests being served at a long dining table' },
+      image: { src: '/images/menu/menu_DineInHero_img1', alt: 'Guests being served at a long dining table' },
     } as Hero,
     allergyNotice: '',
   },
@@ -89,13 +88,13 @@ export const PAGES = {
       kicker: 'Event catering',
       title: 'Sri Lankan *feasts* for your event',
       text: 'Weddings, birthdays, office lunches and community gatherings: our kitchen cooks for your guests, and we can drop off, serve, or bring a food truck.',
-      image: { src: HD + 'w-buffet', alt: 'A catering buffet in silver chafing trays' },
+      image: { src: '/images/event-catering/eventCatering_Hero_img1', alt: 'A catering buffet in silver chafing trays' },
     } as Hero,
     quoteHero: {
       kicker: 'Event catering',
       title: 'Request a *quote*',
       text: 'Seven short steps. This is a request for a quote, so nothing is confirmed until our team contacts you.',
-      image: { src: HD + 'journey-catering', alt: 'A cook arranging plated dishes' },
+      image: { src: '/images/our-journey/ourJourney_Milestones_img3', alt: 'A cook arranging plated dishes' },
     } as Hero,
     occasions: { kicker: 'What we cater', title: 'Every kind of *occasion*', serveTitle: 'How we serve' },
     slides: { illustrative: true, note: 'Illustrative photos, event photos coming soon' },
@@ -118,22 +117,10 @@ export const PAGES = {
       kicker: 'Contact us',
       title: 'Get in *Touch*',
       text: "We'd love to hear from you. Reach out to us for reservations, takeaway orders, feedback or any enquiries.",
-      image: { src: HD + 'w-cafe-terrace', alt: 'Outdoor tables on the cafe terrace' },
+      image: { src: '/images/contact-us/contactUs_Hero_img1', alt: 'Outdoor tables on the cafe terrace' },
     } as Hero,
     messageTitle: 'Send Us a Message',
     infoTitle: 'Contact Information',
-  },
-  legal: {
-    terms: {
-      kicker: 'Catering',
-      title: 'Terms & cancellation policy',
-      body: 'Cafe Anthony will publish its catering terms, deposit and cancellation policy here before online quote requests open.',
-    },
-    privacy: {
-      kicker: 'Your information',
-      title: 'Privacy policy',
-      body: 'Cafe Anthony will publish how it collects, stores and uses personal information here before online quote requests open.',
-    },
   },
 };
 

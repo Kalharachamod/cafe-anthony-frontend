@@ -55,7 +55,7 @@ export function EventBanner({ to = '/catering', label = 'Enquire for Catering' }
         </>
       }
       text="From private parties to corporate events, we offer flexible catering solutions tailored to you: custom menus, on-site or off-site catering."
-      image="/images/hd/w-buffet"
+      image="/images/event-catering/eventCatering_Hero_img1"
       imageAlt="Catering trays of grilled meats and sides"
     >
       <Link to={to} className={bandBtn}>

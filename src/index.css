@@ -149,10 +149,27 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  /* slightly smaller type on desktop (phones keep 16px so form fields never trigger zoom) */
+  /* Base size: everything sized in rem follows it. Phones 14px and tablets 15px keep the
+     layout compact; desktop 14.5px. Form fields stay 16px on phones and tablets, because
+     iPhones zoom the page in when a smaller field is tapped. */
+  html {
+    font-size: 14px;
+  }
+  @media (min-width: 640px) {
+    html {
+      font-size: 15px;
+    }
+  }
   @media (min-width: 1024px) {
     html {
       font-size: 14.5px;
+    }
+  }
+  @media (max-width: 1023.98px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px !important;
     }
   }
   /* no double-tap-zoom delay on links/buttons */
@@ -662,5 +679,24 @@
   .ar {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* Featured dishes on phones: the "swipe to see more" arrow nudges sideways */
+@keyframes nudge-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+/* Garnish on phones and tablets: pinned to a screen edge (--gx) and moved up or down to a clear
+   spot (--gy), both set by the Garnish component. Desktop keeps its own placement. */
+@media (max-width: 1023.98px) {
+  .garnish {
+    translate: var(--gx, 0) var(--gy, 0px);
   }
 }

@@ -5,7 +5,15 @@ import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { EASE_OUT } from './Motion';
 import { PAGES } from '../data/pages';
 import { HeroCurves, HeroShade } from './HeroFrame';
-import { POSTER, SRC, useVideoControls } from './VideoStory';
+import { SRC, saveData, useVideoControls } from './VideoStory';
+import { Img } from './Dish';
+
+/** backup photo: hidden normally, covers the film only when it can't play (failed, slow connection, data saver) */
+const BACKUP = '/images/home/home_Hero_img1';
+/** how long the film may take to start before the photo covers it */
+const START_MS = 3000;
+/** how long the film may sit buffering before the photo covers it */
+const STALL_MS = 2500;
 
 /* ----------------------------------------------------------------
    Home hero, drawn from the approved mockup:
@@ -18,7 +26,9 @@ import { POSTER, SRC, useVideoControls } from './VideoStory';
      orange swoosh
    Browsers only let a video start silent, so the sound comes on at the
    visitor's first tap, click or key press (while the video is on screen),
-   unless they have used the sound button themselves. It stays still for
+   unless they have used the sound button themselves. A backup photo stays
+   hidden while the film plays, and covers it only when the film fails, is
+   slow to start or keeps buffering (or in data-saver mode). It stays still for
    reduced motion (1.9).
 ---------------------------------------------------------------- */
 
@@ -28,6 +38,56 @@ export default function CinemaHero() {
   const [isMuted, setIsMuted] = useState(true);
   /** the visitor used the sound button: never change the sound for them again */
   const chose = useRef(false);
+  /** the film can't play right now: the backup photo covers it */
+  const [backup, setBackup] = useState(false);
+
+  // Backup photo. Normally only the film shows. The photo covers it when the film
+  // fails, takes too long to start or stops to buffer, and goes away again once it
+  // plays. A failed film is tried again (sooner when the connection comes back).
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    let stallTimer: number | undefined;
+    let retryTimer: number | undefined;
+    let tries = 0;
+    const coverAfter = (ms: number) => {
+      clearTimeout(stallTimer);
+      stallTimer = window.setTimeout(() => setBackup(true), ms);
+    };
+    const retry = () => {
+      if (!navigator.onLine) return; // 'online' below tries again
+      v.load();
+      if (!reduce && !saveData()) v.play().catch(() => {});
+    };
+    const onPlaying = () => {
+      clearTimeout(stallTimer);
+      setBackup(false);
+    };
+    const onWaiting = () => coverAfter(STALL_MS);
+    const onError = () => {
+      clearTimeout(stallTimer);
+      setBackup(true);
+      if (tries < 3) retryTimer = window.setTimeout(retry, 15_000 * ++tries);
+    };
+    const onOnline = () => {
+      if (v.error || v.readyState < 3) retry();
+    };
+    v.addEventListener('playing', onPlaying);
+    v.addEventListener('waiting', onWaiting);
+    v.addEventListener('error', onError);
+    window.addEventListener('online', onOnline);
+    if (v.error) onError();
+    else if (reduce || saveData()) setBackup(true); // the film doesn't autoplay for them
+    else if (v.paused || v.readyState < 3) coverAfter(START_MS); // not playing yet: give it a moment
+    return () => {
+      clearTimeout(stallTimer);
+      clearTimeout(retryTimer);
+      v.removeEventListener('playing', onPlaying);
+      v.removeEventListener('waiting', onWaiting);
+      v.removeEventListener('error', onError);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [video, reduce]);
 
   // Sound on at the first interaction. Browsers block sound until the visitor
   // has tapped, clicked or pressed a key, so this is the earliest it can start.
@@ -66,6 +126,7 @@ export default function CinemaHero() {
     chose.current = true;
     v.muted = false;
     setIsMuted(false);
+    if (v.error) v.load(); // it failed earlier: try again now the visitor asks for it
     v.play().catch(() => {});
   };
 
@@ -78,7 +139,6 @@ export default function CinemaHero() {
       <video
         ref={video}
         src={SRC}
-        poster={POSTER}
         muted
         loop
         playsInline
@@ -87,6 +147,14 @@ export default function CinemaHero() {
         onPause={() => setPlaying(false)}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
         aria-label="Cafe Anthony: our food story (video)"
+      />
+      {/* backup photo over the film: invisible unless the film can't play (loaded early so it's ready offline) */}
+      <Img
+        src={BACKUP}
+        alt=""
+        eager
+        sizes="100vw"
+        className={`absolute inset-0 -z-20 h-full w-full object-cover object-[72%_center] transition-opacity duration-700 ${backup ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       />
       <HeroShade />
       <HeroCurves />
@@ -154,8 +222,8 @@ export default function CinemaHero() {
         </motion.div>
       </div>
 
-      {/* slim video controls, just above the bottom edge */}
-      <div data-hero-controls className="container-x absolute inset-x-0 flex items-center gap-4 text-white" style={{ bottom: 'clamp(3.6rem, 7.7vw, 8.5rem)' }}>
+      {/* slim video controls, just above the bottom edge (hidden while the backup photo covers the film) */}
+      <div data-hero-controls className={`container-x absolute inset-x-0 items-center gap-4 text-white ${backup ? 'hidden' : 'flex'}`} style={{ bottom: 'clamp(3.6rem, 7.7vw, 8.5rem)' }}>
         {/* pause stays for keyboard users only (WCAG 2.2.2): hidden until it gets keyboard focus */}
         <button
           type="button"

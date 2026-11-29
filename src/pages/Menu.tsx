@@ -14,7 +14,7 @@ export default function Menu() {
         kicker={PAGES.menu.hero.kicker ?? ''}
         title={accented(PAGES.menu.hero.title ?? '')}
         text={PAGES.menu.hero.text}
-        image={PAGES.menu.hero.image?.src ?? "/images/hd/w-mixed-grill"}
+        image={PAGES.menu.hero.image?.src ?? "/images/menu/menu_Hero_img1"}
       />
 
       <section className="relative container-x pt-6" aria-labelledby="menus-h">

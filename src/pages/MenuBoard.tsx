@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeftRight, ArrowRight } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
 import { DishModal } from '../components/Dish';
 import MenuItem from '../components/MenuItem';
 import PageHero, { heroBtn, accented } from '../components/HeroFrame';
@@ -39,12 +39,9 @@ function TakeawayBoard({ menu }: { menu: MenuKind }) {
           kicker={PAGES.menu.takeawayHero.kicker ?? ''}
           title={accented(PAGES.menu.takeawayHero.title ?? '')}
           text={PAGES.menu.takeawayHero.text}
-          image={PAGES.menu.takeawayHero.image?.src ?? "/images/hd/w-steak-frites"}
+          image={PAGES.menu.takeawayHero.image?.src ?? "/images/menu/menu_Dishes_img6"}
         >
           <div className="flex flex-wrap items-center gap-4">
-            <a href={SITE.phoneHref} className={heroBtn.primary}>
-              Order Now <ArrowRight className="h-4 w-4" />
-            </a>
             <Link to={MENUS[other].path} className={heroBtn.ghost}>
               <ArrowLeftRight className="h-4 w-4" /> {MENUS[other].short} menu
             </Link>

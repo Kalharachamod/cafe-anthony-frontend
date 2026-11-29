@@ -44,7 +44,6 @@ test('a visitor can request a catering quote', async ({ page }) => {
 
   // 5 · budget
   await page.locator('#budget').selectOption('Not sure yet');
-  await page.locator('input#depositAck').check();
   await page.locator('#invoice').getByLabel('No').check();
   await next();
 
@@ -52,7 +51,6 @@ test('a visitor can request a catering quote', async ({ page }) => {
   await next();
 
   // 7 · confirm: the button never says "Book" (7.45)
-  await page.locator('input#terms').check();
   const send = page.getByRole('button', { name: 'Request a quote' });
   await expect(send).toBeVisible();
   // the server refuses requests filled in faster than 5 seconds (spam check)

@@ -5,7 +5,6 @@ import { ArrowUpRight, Mail, MapPin, Phone, Truck } from 'lucide-react';
 import { DAY_NAMES, HOURS, NAV, SISTER_BRANDS, SITE } from '../data/site';
 import { fmtHour, useOpenStatus } from '../hooks/useOpenStatus';
 import { scrollToTop } from '../hooks/useSmoothScroll';
-import { CREDITS } from '../data/credits';
 import Logo from './Logo';
 import { SocialIcons } from './Navbar';
 import Garnish from './Garnish';
@@ -130,28 +129,6 @@ export default function Footer() {
         <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-xs text-muted sm:flex-row">
           <p>© {new Date().getFullYear()} Cafe Anthony. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <Link to="/terms" className="tap-line link-u py-1 hover:text-brand">
-              Terms
-            </Link>
-            <Link to="/privacy" className="tap-line link-u py-1 hover:text-brand">
-              Privacy
-            </Link>
-            <span className="text-ink/20">|</span>
-            <details className="group relative">
-              <summary className="cursor-pointer list-none hover:text-brand">Photo credits</summary>
-              <div className="absolute bottom-7 right-0 z-10 w-[min(32rem,90vw)] rounded-lg border border-ink/10 bg-bg-soft p-4 text-[11px] leading-relaxed shadow-2xl">
-                Food, scenery &amp; ingredient photos are illustrative, via Unsplash (Unsplash License) &amp; Wikimedia Commons:{' '}
-                {CREDITS.map((c, i) => (
-                  <span key={c.file}>
-                    <a href={c.url} target="_blank" rel="noreferrer" className="tap-line link-u hover:text-ink">
-                      {c.title}
-                    </a>{' '}
-                    by {c.author} ({c.license}){i < CREDITS.length - 1 ? '; ' : '.'}
-                  </span>
-                ))}
-              </div>
-            </details>
-            <span className="text-ink/20">|</span>
             <button type="button" onClick={() => scrollToTop(false)} className="tap-line link-u hover:text-brand">
               Back to top ↑
             </button>

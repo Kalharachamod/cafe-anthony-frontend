@@ -8,7 +8,7 @@ export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD;
 /** Logs in to the backend's staff area in this page. */
 export async function adminLogin(page: Page) {
   await page.goto(`${API}/admin/login`);
-  await page.getByLabel('Email').fill(ADMIN_EMAIL!);
+  await page.getByLabel('Username or email').fill(ADMIN_EMAIL!);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD!);
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page).toHaveURL(`${API}/admin`);

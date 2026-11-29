@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEnv } from 'vite';
 
-const ROUTES = ['/', '/about', '/our-journey', '/menu', '/menu/takeaway', '/menu/dine-in', '/catering', '/catering/quote', '/contact', '/terms', '/privacy'];
+const ROUTES = ['/', '/about', '/our-journey', '/menu', '/menu/takeaway', '/menu/dine-in', '/catering', '/catering/quote', '/contact'];
 
 const root = resolve('.');
 const dist = join(root, 'dist');

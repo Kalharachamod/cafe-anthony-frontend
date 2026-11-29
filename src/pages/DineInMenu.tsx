@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
 import { useMemo, useRef, useState } from 'react';
+import { popCls, useSnapRow } from '../hooks/useSnapRow';
 import { Link } from 'react-router-dom';
-import { ArrowLeftRight, CakeSlice, CalendarDays, Flame, Info, Leaf, Pizza, Sandwich, ShoppingBag, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, CakeSlice, ChevronsRight, CalendarDays, Flame, Info, Leaf, Pizza, Sandwich, ShoppingBag, type LucideIcon } from 'lucide-react';
 import { DishModal, Img } from '../components/Dish';
 import PageHero, { heroBtn, accented } from '../components/HeroFrame';
 import { PAGES } from '../data/pages';
@@ -23,11 +24,11 @@ import Garnish from '../components/Garnish';
 
 /** courses in dining order, each with its icon and photo */
 const COURSES: { id: Category; title: string; icon: LucideIcon; image: string; focus?: string }[] = [
-  { id: 'starters', title: 'To Start', icon: Leaf, image: '/images/hd/w-white-salad' },
-  { id: 'grills', title: 'From the Grill', icon: Flame, image: '/images/hd/w-steak-frites' },
-  { id: 'pasta', title: 'Pasta & Pizza', icon: Pizza, image: '/images/hd/w-carbonara' },
-  { id: 'burgers', title: 'Burgers', icon: Sandwich, image: '/images/hd/w-classic-burger' },
-  { id: 'desserts', title: 'To Finish', icon: CakeSlice, image: '/images/hd/w-tiramisu', focus: '50% 78%' },
+  { id: 'starters', title: 'To Start', icon: Leaf, image: '/images/menu/menu_DineInSections_img1' },
+  { id: 'grills', title: 'From the Grill', icon: Flame, image: '/images/menu/menu_Dishes_img6' },
+  { id: 'pasta', title: 'Pasta & Pizza', icon: Pizza, image: '/images/menu/menu_Dishes_img11' },
+  { id: 'burgers', title: 'Burgers', icon: Sandwich, image: '/images/menu/menu_Dishes_img16' },
+  { id: 'desserts', title: 'To Finish', icon: CakeSlice, image: '/images/menu/menu_Dishes_img21', focus: '50% 78%' },
 ];
 
 const peach = 'bg-white/70 ring-1 ring-white/80 shadow-[0_30px_60px_-40px_rgba(120,50,10,0.55)]';
@@ -123,7 +124,12 @@ function Course({ c, dishes, onOpen }: { c: (typeof COURSES)[number]; dishes: Di
 }
 
 /* ---------- dinner specials ---------- */
+// Phones: one special at a time, with arrows, dots and a swipe hint. Wider screens: three across.
 function DinnerSpecials() {
+  // phones: the special in view centred, its neighbours peeking in; it pops forward as you move
+  const { ref: row, active, swiped, onScroll, go } = useSnapRow<HTMLUListElement>();
+  const count = WEEKLY_SPECIALS.length;
+
   return (
     <section className="relative no-print container-x pb-20" aria-labelledby="specials-title">
       <Garnish kind="mint" className="-top-6 right-[4%] w-40" rotate={8} />
@@ -131,17 +137,45 @@ function DinnerSpecials() {
         <SectionTitle id="specials-title" sub="Chef's picks for a great dine-in experience.">
           Dinner <Accent>Specials</Accent>
         </SectionTitle>
-        <ul className="mx-auto mt-10 grid max-w-5xl gap-y-10 sm:grid-cols-3 sm:divide-x sm:divide-brand/15">
-          {WEEKLY_SPECIALS.map((s) => (
-            <li key={s.day} className="flex flex-col items-center px-4">
-              <span className="block aspect-square w-28 overflow-hidden rounded-full shadow-[0_16px_26px_-14px_rgba(0,0,0,0.45)] sm:w-32">
-                {s.image && <Img src={s.image} alt={s.name} sizes="128px" className="h-full w-full object-cover" />}
-              </span>
-              <span className="mt-5 font-serif text-lg font-bold">{s.name}</span>
-              <span className="mt-1.5 max-w-[15rem] text-xs leading-relaxed text-ink/70">{s.blurb}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="relative mt-10">
+          <ul
+            ref={row}
+            onScroll={onScroll}
+            className="-mx-5 flex snap-x snap-mandatory overflow-x-auto pt-4 [scrollbar-width:none] sm:pt-0 sm:mx-auto sm:grid sm:px-0 sm:max-w-5xl sm:grid-cols-3 sm:divide-x sm:divide-brand/15 sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+          >
+            {WEEKLY_SPECIALS.map((s, k) => (
+              <li key={s.day} className={`flex w-[54%] shrink-0 snap-center flex-col items-center px-1 first:ml-[23%] last:mr-[23%] sm:w-auto sm:px-4 sm:first:ml-0 sm:last:mr-0 ${popCls(k === active, 'sm')}`}>
+                <span className="relative block">
+                  <Garnish fixed kind={(['mint', 'anise', 'walnuts'] as const)[k % 3]} className="-right-4 -top-1 z-20 w-12 sm:hidden" rotate={[-14, 18, 6][k % 3]} />
+                <span className="block aspect-square w-32 overflow-hidden rounded-full shadow-[0_16px_26px_-14px_rgba(0,0,0,0.45)]">
+                  {s.image && <Img src={s.image} alt={s.name} sizes="128px" className="h-full w-full object-cover" />}
+                </span>
+                </span>
+                <span className="mt-5 font-serif text-lg font-bold">{s.name}</span>
+                <span className="mt-1.5 max-w-[15rem] text-xs leading-relaxed text-ink/70">{s.blurb}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {count > 1 && (
+          <div className="mt-6 flex flex-col items-center gap-3 sm:hidden">
+            <div className="flex items-center gap-2">
+              {WEEKLY_SPECIALS.map((s, k) => (
+                <button
+                  key={s.day}
+                  type="button"
+                  onClick={() => go(k)}
+                  aria-label={`Show ${s.name}`}
+                  aria-current={k === active}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${k === active ? 'w-7 bg-brand' : 'w-2.5 bg-brand/25 hover:bg-brand/50'}`}
+                />
+              ))}
+            </div>
+            <p className={`flex items-center gap-1.5 text-[13px] font-medium text-ink/60 transition-opacity duration-500 ${swiped ? 'opacity-0' : ''}`} aria-hidden>
+              Swipe to see more <ChevronsRight className="h-4 w-4 animate-[nudge-x_1.4s_ease-in-out_infinite] text-brand motion-reduce:animate-none" />
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -170,7 +204,7 @@ export default function DineInMenu() {
         kicker={PAGES.menu.dineInHero.kicker ?? ''}
         title={accented(PAGES.menu.dineInHero.title ?? '')}
         text={PAGES.menu.dineInHero.text}
-        image={PAGES.menu.dineInHero.image?.src ?? "/images/hd/w-fine-dining"}
+        image={PAGES.menu.dineInHero.image?.src ?? "/images/menu/menu_DineInHero_img1"}
       >
         <p className="print-only text-sm">
           {SITE.address.full} · {SITE.phone}

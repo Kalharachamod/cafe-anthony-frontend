@@ -49,3 +49,17 @@ export async function savePushSubscription(sub: PushSubscription, reference?: st
   const res = await fetch(`${API}/api/push/subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
   if (!res.ok) throw new Error(`Server responded ${res.status}`);
 }
+
+/**
+ * Sends a Contact Us message. The cafe gets it by email (Reply goes to the visitor)
+ * and the visitor gets a confirmation at the email address they typed.
+ */
+export async function sendMessage(msg: { name: string; email: string; subject: string; message: string; website: string; startedAt: number }) {
+  if (!API) throw new NotConnectedError();
+  const res = await fetch(`${API}/api/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    if (data?.errors && typeof data.errors === 'object') throw new QuoteRejectedError(data.errors);
+    throw new Error(`Server responded ${res.status}`);
+  }
+}

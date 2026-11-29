@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight, Leaf } from 'lucide-react';
 import { Img } from './Dish';
 import { HatMark } from './Logo';
+import Garnish from './Garnish';
 import { EASE_OUT } from './Motion';
 import { SITE, type Category, type Dish } from '../data/site';
 import { BADGES, SECTIONS } from '../lib/menu';
@@ -158,11 +159,14 @@ export default function Showcase({
         <div className="relative flex flex-col items-center px-6">
           <span
             aria-hidden
-            className="pointer-events-none absolute left-[4%] top-1/2 hidden -translate-y-1/2 select-none font-sans text-[6rem] font-black uppercase leading-none tracking-[0.06em] text-brand/[0.09] [writing-mode:vertical-rl] lg:block xl:text-[7.5rem]"
+            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 select-none font-sans text-[3.2rem] font-black uppercase leading-none tracking-[0.06em] text-brand/[0.09] [writing-mode:vertical-rl] lg:left-[4%] lg:text-[6rem] xl:text-[7.5rem]"
           >
             {lines[lines.length - 1].replace(/&/g, '')}
           </span>
           <div className="relative w-[74vw] max-w-[21rem] lg:w-full lg:max-w-[24rem]">
+            {/* phones and tablets: garnish resting on the plate rim (the page has no free edges for the usual ones) */}
+            <Garnish fixed kind="mint" className="-right-4 -top-2 w-[5.5rem] lg:hidden" rotate={-18} />
+            <Garnish fixed kind="anise" className="-left-7 bottom-8 w-24 lg:hidden" rotate={14} />
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.button
                 key={dish.id}

@@ -15,7 +15,6 @@ import Catering from './pages/Catering';
 import Quote from './pages/Quote';
 import QuoteSent from './pages/QuoteSent';
 import Contact from './pages/Contact';
-import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 
 /** Title + Google description for each page. */
@@ -32,8 +31,6 @@ export const META: Record<string, [string, string]> = {
   '/catering': ['Event Catering · Cafe Anthony', 'Sri Lankan catering in Adelaide for weddings, birthdays, corporate and cultural events. See packages and request a quote.'],
   '/catering/quote': ['Request a Catering Quote · Cafe Anthony', 'Tell us about your event in seven short steps and Cafe Anthony will send you a catering quote.'],
   '/contact': ['Contact Us · Cafe Anthony', 'Call, email or visit Cafe Anthony at 2/437 Magill Rd, St Morris SA 5068. Opening hours, map and directions.'],
-  '/terms': ['Terms & Cancellation Policy · Cafe Anthony', 'Cafe Anthony catering terms and cancellation policy.'],
-  '/privacy': ['Privacy Policy · Cafe Anthony', 'How Cafe Anthony handles your personal information.'],
 };
 
 function useMeta(pathname: string) {
@@ -91,8 +88,6 @@ export default function App() {
             <Route path="/catering/quote" element={<Page><Quote /></Page>} />
             <Route path="/catering/quote/sent/:ref" element={<Page><QuoteSent /></Page>} />
             <Route path="/contact" element={<Page><Contact /></Page>} />
-            <Route path="/terms" element={<Page><Legal page="terms" /></Page>} />
-            <Route path="/privacy" element={<Page><Legal page="privacy" /></Page>} />
             <Route path="*" element={<Page><NotFound /></Page>} />
           </Routes>
         </AnimatePresence>

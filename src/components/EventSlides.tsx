@@ -1,19 +1,32 @@
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
 import type { Slide } from '../data/catering';
 import { Img } from './Dish';
 import { EASE_OUT } from './Motion';
+import { PhotoViewer } from './Gallery';
+import Garnish from './Garnish';
 
 /**
  * Past-events slideshow: photos and videos mixed. Swipe on phones,
  * arrow keys / buttons on desktop. Videos load only when played and
- * always start muted.
+ * always start muted. Tapping a photo opens it larger (same viewer as
+ * the About page gallery); a swipe does not.
  */
-export default function EventSlides({ slides, note }: { slides: Slide[]; note?: string }) {
+export default function EventSlides({ slides }: { slides: Slide[] }) {
   const [[i, dir], set] = useState<[number, number]>([0, 0]);
   const go = (d: number) => set(([v]) => [(v + d + slides.length) % slides.length, d]);
   const s = slides[i];
+
+  // the larger view shows the photos only (videos play in place)
+  const photos = slides.filter((x) => x.kind === 'photo').map((x) => ({ src: x.src, alt: x.caption, caption: x.caption }));
+  const [view, setView] = useState<number | null>(null);
+  /** where the finger or mouse went down: a tap opens the photo, a swipe changes the slide */
+  const down = useRef<number | null>(null);
+  const openPhoto = (e: React.MouseEvent) => {
+    if (s.kind !== 'photo' || down.current == null || Math.abs(e.clientX - down.current) > 8) return;
+    setView(photos.findIndex((x) => x.src === s.src));
+  };
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.x < -60 || info.velocity.x < -400) go(1);
@@ -30,14 +43,16 @@ export default function EventSlides({ slides, note }: { slides: Slide[]; note?: 
         if (e.key === 'ArrowRight') go(1);
         if (e.key === 'ArrowLeft') go(-1);
       }}
-      className="rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-brand/40"
+      className="relative rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-brand/40"
     >
+      {/* phones and tablets: a garnish resting on the top-left corner */}
+      <Garnish fixed kind="walnuts" className="-left-3 -top-5 z-20 w-14 sm:w-20 lg:hidden" rotate={-8} />
       <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-ink/5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:aspect-[16/9]">
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.figure
             key={s.id}
             custom={dir}
-            className="absolute inset-0 cursor-grab active:cursor-grabbing"
+            className={`absolute inset-0 active:cursor-grabbing ${s.kind === 'photo' ? 'cursor-zoom-in' : 'cursor-grab'}`}
             initial={{ x: dir >= 0 ? '100%' : '-100%' }}
             animate={{ x: '0%' }}
             exit={{ x: dir >= 0 ? '-100%' : '100%' }}
@@ -46,6 +61,8 @@ export default function EventSlides({ slides, note }: { slides: Slide[]; note?: 
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.2}
             onDragEnd={onDragEnd}
+            onPointerDownCapture={(e) => (down.current = e.clientX)}
+            onClick={openPhoto}
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${slides.length}: ${s.caption}`}
           >
@@ -66,8 +83,15 @@ export default function EventSlides({ slides, note }: { slides: Slide[]; note?: 
           </motion.figure>
         </AnimatePresence>
 
-        {note && (
-          <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-medium text-white/90 backdrop-blur">{note}</span>
+        {s.kind === 'photo' && (
+          <button
+            type="button"
+            onClick={() => setView(photos.findIndex((x) => x.src === s.src))}
+            aria-label={`View larger: ${s.caption}`}
+            className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white backdrop-blur transition hover:bg-[#f56424]"
+          >
+            <Expand className="h-4 w-4" />
+          </button>
         )}
         <div className={`absolute right-4 flex gap-2 transition-[bottom] duration-500 ${s.kind === 'video' ? 'bottom-16' : 'bottom-4'}`}>
           <button type="button" onClick={() => go(-1)} aria-label="Previous slide" className="grid h-11 w-11 place-items-center rounded-full bg-white/90 text-[#1c1816] shadow-lg transition hover:bg-white active:scale-95">
@@ -93,6 +117,7 @@ export default function EventSlides({ slides, note }: { slides: Slide[]; note?: 
       <p className="sr-only" aria-live="polite">
         Slide {i + 1} of {slides.length}: {s.caption}
       </p>
+      <PhotoViewer photos={photos} open={view} onChange={setView} />
     </div>
   );
 }

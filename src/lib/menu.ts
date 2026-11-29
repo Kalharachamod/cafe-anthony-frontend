@@ -6,14 +6,14 @@ export const MENUS: Record<MenuKind, { title: string; short: string; path: strin
     short: 'Take-away',
     path: '/menu/takeaway',
     blurb: 'Call ahead and pick up hot, fresh food to enjoy at home.',
-    image: '/images/hd/w-beef-burger',
+    image: '/images/home/home_MenuChoice_img1',
   },
   dineIn: {
     title: 'Dine-in Menu',
     short: 'Dine-in',
     path: '/menu/dine-in',
     blurb: 'Sit down with us on Magill Road for lunch or dinner, served to your table.',
-    image: '/images/hd/w-fine-dining',
+    image: '/images/home/home_MenuChoice_img2',
   },
 };
 

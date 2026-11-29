@@ -14,7 +14,7 @@ export default function NotFound() {
           </>
         }
         text="Looks like this page got eaten. Let's get you back to the good stuff."
-        image="/images/hd/w-sharing"
+        image="/images/home/home_JourneyBanner_img1"
       >
         <Link to="/" className={heroBtn.primary}>
           Back home <ArrowRight className="h-4 w-4" />

@@ -117,11 +117,11 @@ export const HEARD_FROM = ['Google', 'Instagram', 'Facebook', 'Word of mouth', '
 export type Slide = { id: string; kind: 'photo'; src: string; caption: string } | { id: string; kind: 'video'; src: string; poster?: string; caption: string };
 
 export const SLIDES: Slide[] = [
-  { id: 's1', kind: 'photo', src: '/images/hd/w-mixed-grill', caption: 'Mixed grill platters' },
-  { id: 's2', kind: 'photo', src: '/images/hd/w-sharing', caption: 'Sharing plates for the table' },
-  { id: 's3', kind: 'photo', src: '/images/hd/w-sliders', caption: 'Sliders for the crowd' },
-  { id: 's4', kind: 'photo', src: '/images/hd/w-seafood', caption: 'Seafood platters' },
-  { id: 's5', kind: 'photo', src: '/images/hd/w-dessert-jars', caption: 'Dessert jars to finish' },
+  { id: 's1', kind: 'photo', src: '/images/menu/menu_Hero_img1', caption: 'Mixed grill platters' },
+  { id: 's2', kind: 'photo', src: '/images/home/home_JourneyBanner_img1', caption: 'Sharing plates for the table' },
+  { id: 's3', kind: 'photo', src: '/images/event-catering/eventCatering_Slideshow_img3', caption: 'Sliders for the crowd' },
+  { id: 's4', kind: 'photo', src: '/images/event-catering/eventCatering_Slideshow_img4', caption: 'Seafood platters' },
+  { id: 's5', kind: 'photo', src: '/images/event-catering/eventCatering_Slideshow_img5', caption: 'Dessert jars to finish' },
 ];
 
 /** Catering FAQ (6.10). Answers only restate what the site already says; the cafe can edit or add more. */

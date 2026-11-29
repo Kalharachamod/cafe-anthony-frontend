@@ -36,6 +36,10 @@ const SPLIT = [
 const MASK_DESKTOP = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cpath fill='white' d='${SHAPE}'/%3E%3C/svg%3E")`;
 const MASK_MOBILE = 'none';
 
+/** the visitor's phone or browser asks sites to save data (Data Saver / Lite mode) */
+export const saveData = () =>
+  typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
 /** play / pause / sound for the silent hero loop (shared by both hero designs) */
 export function useVideoControls() {
   const video = useRef<HTMLVideoElement>(null);
@@ -43,10 +47,14 @@ export function useVideoControls() {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
 
-  // silent background loop (skipped for reduced motion)
+  // silent background loop (skipped for reduced motion, and in data-saver mode so the film isn't downloaded)
   useEffect(() => {
     const v = video.current;
     if (!v || reduce) return;
+    if (saveData()) {
+      v.preload = 'none';
+      return;
+    }
     v.muted = true;
     v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [reduce]);

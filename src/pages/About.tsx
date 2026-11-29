@@ -7,7 +7,7 @@ import { Accent, Chips, Page, SectionTitle, SideTitle, reveal } from '../compone
 import { SITE } from '../data/site';
 import Garnish from '../components/Garnish';
 import Gallery from '../components/Gallery';
-import { GALLERY, GALLERY_ILLUSTRATIVE } from '../data/about';
+import { GALLERY } from '../data/about';
 import { PAGES } from '../data/pages';
 
 /** All text and photos on this page are edited in the admin under Pages > About Us page (3.1). */
@@ -30,7 +30,7 @@ export default function About() {
         kicker={A.hero.kicker ?? ''}
         title={accented(A.hero.title ?? '')}
         text={A.hero.text}
-        image={A.hero.image?.src ?? '/images/hd/w-green-cafe'}
+        image={A.hero.image?.src ?? '/images/about-us/aboutUs_Hero_img1'}
       >
         <Chips light items={[`Since ${SITE.since}`, 'Family run', `Head Chef ${SITE.headChef}`]} />
       </PageHero>
@@ -40,9 +40,10 @@ export default function About() {
         <Garnish kind="anise" className="-top-20 right-0 w-48" rotate={-19} />
         <Garnish kind="mint" className="-left-4 bottom-[10%] w-32" rotate={-25} />
         <motion.div {...reveal()} className="relative mx-auto w-full max-w-[34rem]">
+          <Garnish fixed kind="anise" className="-bottom-5 -left-3 z-20 w-24 sm:w-28 lg:hidden" rotate={-12} />
           <span className="absolute -left-4 -top-4 h-28 w-28 rounded-[1.75rem] bg-brand sm:-left-6 sm:-top-6 sm:h-36 sm:w-36" aria-hidden />
           <div className="relative aspect-[16/10] overflow-hidden rounded-[1.75rem] shadow-[0_30px_60px_-30px_rgba(120,50,10,0.6)]">
-            <Img src={A.story.image?.src ?? '/images/hd/about-chef'} alt={A.story.image?.alt ?? ''} sizes="(max-width: 1024px) 90vw, 560px" className="h-full w-full object-cover object-[center_40%] transition-transform duration-[1.5s] hover:scale-105" />
+            <Img src={A.story.image?.src ?? '/images/about-us/aboutUs_OurStory_img1'} alt={A.story.image?.alt ?? ''} sizes="(max-width: 1024px) 90vw, 560px" className="h-full w-full object-cover object-[center_40%] transition-transform duration-[1.5s] hover:scale-105" />
           </div>
           <motion.div
             initial={{ scale: 0, rotate: -30 }}
@@ -73,7 +74,7 @@ export default function About() {
 
       {/* 3 · what we stand for */}
       <section className="relative container-x pb-16 lg:pb-20" aria-labelledby="values-h">
-        <Garnish kind="walnuts" className="-left-6 bottom-0 w-32" rotate={24} />
+        <Garnish kind="walnuts" className="-left-6 bottom-0 w-32" rotate={24} hideOnPhone />
         <SectionTitle id="values-h" sub={A.values.sub}>
           {acc(A.values.title)}
         </SectionTitle>
@@ -125,7 +126,7 @@ export default function About() {
             {acc(A.gallery.title)}
           </SectionTitle>
           <div className="mx-auto mt-10 max-w-6xl">
-            <Gallery photos={GALLERY} note={GALLERY_ILLUSTRATIVE ? 'Illustrative photos, our own venue and team photos coming soon' : undefined} />
+            <Gallery photos={GALLERY} />
           </div>
         </section>
       )}

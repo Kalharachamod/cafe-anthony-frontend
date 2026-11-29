@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, FileUp, Info, Mail, Pencil, Phone, RotateCcw, Send, Trash2, WifiOff } from 'lucide-react';
 import { EASE_OUT } from '../components/Motion';
 import { EventBanner, MapCard } from '../components/ContactBlocks';
@@ -23,9 +23,9 @@ const STEP_FIELDS: string[][] = [
   ['eventType', 'date', 'start', 'end', 'servingTime', 'guests', 'children', 'venueName', 'venueAddress', 'suburb', 'postcode', 'venueType'],
   ['serviceStyle', 'facilities', 'packageId', 'mains', 'sides', 'desserts', 'drinks', 'spice', 'addons'],
   ['vegCount', 'veganCount', 'gfCount', 'halal', 'allergies', 'allergyDetails', 'dietNotes'],
-  ['budget', 'depositAck', 'invoice', 'abn'],
+  ['budget', 'invoice', 'abn'],
   ['theme', 'heardFrom'],
-  ['terms', 'marketing'],
+  ['marketing'],
 ];
 const stepOf = (field: string) => {
   const i = STEP_FIELDS.findIndex((f) => f.includes(field));
@@ -422,7 +422,7 @@ export default function Quote() {
         kicker={PAGES.catering.quoteHero.kicker ?? ''}
         title={accented(PAGES.catering.quoteHero.title ?? '')}
         text={PAGES.catering.quoteHero.text}
-        image={PAGES.catering.quoteHero.image?.src ?? "/images/hd/journey-catering"}
+        image={PAGES.catering.quoteHero.image?.src ?? "/images/our-journey/ourJourney_Milestones_img3"}
       />
       <div className="relative container-x">
         <Garnish kind="walnuts" className="-top-28 right-[2%] w-32" rotate={-23} />
@@ -818,16 +818,6 @@ export default function Quote() {
                       </select>
                     </Field>
                     <div className="sm:col-span-2">
-                      <Tick id="depositAck" checked={q.depositAck} onChange={(b) => set('depositAck', b)} error={errors.depositAck}>
-                        I understand a {S.depositPercent != null ? `${S.depositPercent}% ` : ''}
-                        deposit is needed to confirm an event, as set out in the{' '}
-                        <Link to="/terms" target="_blank" className="font-semibold text-brand underline underline-offset-2">
-                          terms and cancellation policy
-                        </Link>
-                        . <span className="text-brand">*</span>
-                      </Tick>
-                    </div>
-                    <div className="sm:col-span-2">
                       <Choices
                         name="invoice"
                         legend="Do you need a tax invoice?"
@@ -930,13 +920,6 @@ export default function Quote() {
                       <p className="text-sm text-muted">Files: {files.length ? files.map((f) => f.name).join(', ') : 'none'}</p>
                     </div>
                     <div className="space-y-3 sm:col-span-2">
-                      <Tick id="terms" checked={q.terms} onChange={(b) => set('terms', b)} error={errors.terms}>
-                        I agree to the{' '}
-                        <Link to="/terms" target="_blank" className="font-semibold text-brand underline underline-offset-2">
-                          terms and cancellation policy
-                        </Link>
-                        . <span className="text-brand">*</span>
-                      </Tick>
                       <Tick id="marketing" checked={q.marketing} onChange={(b) => set('marketing', b)}>
                         Send me occasional news and offers from Cafe Anthony. <span className="text-muted">(optional)</span>
                       </Tick>

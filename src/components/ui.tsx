@@ -12,7 +12,7 @@ import { EASE_OUT } from './Motion';
 export const reveal = (delay = 0) => ({
   initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
+  viewport: { once: true, margin: '-60px 0px' }, // vertical only: cards peeking in from the side of a swipe row still show
   transition: { delay, duration: 0.9, ease: EASE_OUT },
 });
 
@@ -20,12 +20,12 @@ export const reveal = (delay = 0) => ({
 export function SectionTitle({ id, sub, children, as: H = 'h2' }: { id?: string; sub?: ReactNode; children: ReactNode; as?: 'h1' | 'h2' }) {
   return (
     <motion.div {...reveal()} className="text-center">
-      <div className="flex items-center justify-center gap-5">
-        <span className="hidden h-px w-24 bg-brand/60 sm:block" aria-hidden />
+      <div className="flex items-center justify-center gap-3 sm:gap-5">
+        <span className="h-px w-6 shrink-0 bg-brand/60 sm:w-24" aria-hidden />
         <H id={id} className="font-serif text-3xl font-semibold sm:text-[2.6rem]">
           {children}
         </H>
-        <span className="hidden h-px w-24 bg-brand/60 sm:block" aria-hidden />
+        <span className="h-px w-6 shrink-0 bg-brand/60 sm:w-24" aria-hidden />
       </div>
       {sub && <p className="mx-auto mt-3 max-w-2xl text-[16px] text-ink/80">{sub}</p>}
     </motion.div>

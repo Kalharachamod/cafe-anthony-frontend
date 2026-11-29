@@ -9,6 +9,10 @@ import { Burst } from './Motion';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
+const PAGE_PHOTO = /^\/images\/(home|about-us|our-journey|menu|event-catering|contact-us)\/[^/]+$/;
+/** page-folder photos that only have the normal and -sm files */
+const SD_ONLY = new Set(['home_SocialShare_img1', 'aboutUs_OurStory_img1', 'aboutUs_Team_img1', 'aboutUs_Team_img2', 'aboutUs_Team_img3', 'contactUs_ContactInfo_img1']);
+
 /** Responsive WebP image using the -sm variant on small screens. */
 export function Img({
   src,
@@ -16,8 +20,8 @@ export function Img({
   className = '',
   sizes = '(max-width: 768px) 100vw, 50vw',
   eager = false,
-  // the 4K photo sets (w-*, journey-*) also have -2k and -4k files
-  hd = /\/(w|journey)-[^/]*$/.test(src),
+  // photos in the page folders (public/images/home, about-us, ...) also have -2k and -4k files, except the few in SD_ONLY
+  hd = PAGE_PHOTO.test(src) && !SD_ONLY.has(src.slice(src.lastIndexOf('/') + 1)),
   style,
 }: {
   src: string;

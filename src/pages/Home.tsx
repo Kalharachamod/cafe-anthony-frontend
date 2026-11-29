@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { popCls, useSnapRow } from '../hooks/useSnapRow';
+import { ChevronsRight } from 'lucide-react';
 import { DishModal, Img } from '../components/Dish';
 import { EASE_OUT } from '../components/Motion';
 import CinemaHero from '../components/CinemaHero';
@@ -7,6 +9,7 @@ import { MENU, type Dish } from '../data/site';
 import { CateringTeaser, FoodTrucks, InfoStrip, JourneyTeaser, MenuChoice, SectionTitle } from '../components/HomeSections';
 import { priceLabel } from '../lib/menu';
 import { Leaf } from '../components/ui';
+import Garnish from '../components/Garnish';
 import { PAGES } from '../data/pages';
 
 
@@ -29,11 +32,13 @@ function DishCard({ dish, index, onOpen }: { dish: Dish; index: number; onOpen: 
     <motion.article
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
+      viewport={{ once: true, margin: '-60px 0px' }} // vertical only, so a dish peeking in from the side still shows
       transition={{ delay: index * 0.12, duration: 0.9, ease: EASE_OUT }}
       className="group mx-auto w-full max-w-[16.5rem]"
     >
-      <div className="flex h-full flex-col items-center rounded-[999px] border-2 border-brand/70 bg-white/60 p-3 pb-12 text-center shadow-[0_24px_50px_-30px_rgb(var(--brand)/0.55)] transition-all duration-500 [transition-timing-function:cubic-bezier(.23,1,.32,1)] group-hover:-translate-y-2 group-hover:border-brand group-hover:shadow-[0_34px_60px_-28px_rgb(var(--brand)/0.7)]">
+      <div className="relative flex h-full flex-col items-center rounded-[999px] border-2 border-brand/70 bg-white/60 p-3 pb-12 text-center shadow-[0_24px_50px_-30px_rgb(var(--brand)/0.55)] transition-all duration-500 [transition-timing-function:cubic-bezier(.23,1,.32,1)] group-hover:-translate-y-2 group-hover:border-brand group-hover:shadow-[0_34px_60px_-28px_rgb(var(--brand)/0.7)]">
+        {/* phones and tablets: a garnish resting on the photo rim */}
+        <Garnish fixed kind={index % 2 ? 'cinnamon' : 'mint'} className="right-0 top-3 z-20 w-14 lg:hidden" rotate={index % 2 ? 24 : -16} />
         <button type="button" onClick={() => onOpen(dish)} aria-label={`View ${dish.name}`} className="block w-full">
           <span className="block aspect-square overflow-hidden rounded-full">
             <Img
@@ -58,19 +63,54 @@ function DishCard({ dish, index, onOpen }: { dish: Dish; index: number; onOpen: 
 
 function Featured() {
   const [open, setOpen] = useState<Dish | null>(null);
+  // phones: a swipeable row, the dish in view centred with its neighbours peeking in
+  const { ref: row, active, swiped, onScroll, go } = useSnapRow<HTMLDivElement>();
+  const count = POPULAR.length;
+
   return (
     <section className="relative pb-20 pt-16 lg:pt-20" aria-labelledby="featured-h">
-      <Leaf className="absolute left-[3%] top-24 hidden w-16 -rotate-[25deg] md:block" />
-      <Leaf className="absolute right-[3%] top-[55%] hidden w-14 rotate-[30deg] md:block" />
+      <Leaf className="absolute left-[2%] top-6 w-9 -rotate-[25deg] md:left-[3%] md:top-24 md:w-16" />
+      <Leaf className="absolute right-[2%] top-[58%] w-8 rotate-[30deg] md:right-[3%] md:top-[55%] md:w-14" />
       <div className="container-x">
         <SectionTitle id="featured-h" sub={PAGES.home.featured.sub}>
           {PAGES.home.featured.title}
         </SectionTitle>
-        <div className="mx-auto mt-12 grid max-w-5xl gap-14 sm:grid-cols-2 lg:grid-cols-3">
-          {POPULAR.map((dish, k) => (
-            <DishCard key={dish.id} dish={dish} index={k} onOpen={setOpen} />
-          ))}
+        <div className="relative mt-10 md:mt-12">
+          {/* phones only: one dish centred per swipe, neighbours peeking in, the one in view pops forward;
+              tablets and desktop: the usual grid (two, then three across) */}
+          <div
+            ref={row}
+            onScroll={onScroll}
+            className="-mx-[var(--cx-pad)] flex snap-x snap-mandatory overflow-x-auto pb-2 pt-2 [scrollbar-width:none] md:mx-auto md:grid md:max-w-5xl md:grid-cols-2 md:gap-14 md:overflow-visible md:p-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+          >
+            {POPULAR.map((dish, k) => (
+              <div key={dish.id} className={`w-[64%] shrink-0 snap-center first:ml-[18%] last:mr-[18%] md:w-auto md:first:ml-0 md:last:mr-0 ${popCls(k === active)}`}>
+                <DishCard dish={dish} index={k} onOpen={setOpen} />
+              </div>
+            ))}
+          </div>
         </div>
+
+        {/* where you are, and a hint that there are more dishes to the side */}
+        {count > 1 && (
+          <div className="mt-6 flex flex-col items-center gap-3 md:hidden">
+            <div className="flex items-center gap-2">
+              {POPULAR.map((d, k) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => go(k)}
+                  aria-label={`Show ${d.name}`}
+                  aria-current={k === active}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${k === active ? 'w-7 bg-brand' : 'w-2.5 bg-brand/25 hover:bg-brand/50'}`}
+                />
+              ))}
+            </div>
+            <p className={`flex items-center gap-1.5 text-[13px] font-medium text-ink/60 transition-opacity duration-500 ${swiped ? 'opacity-0' : 'opacity-100'}`} aria-hidden>
+              Swipe to see more <ChevronsRight className="h-4 w-4 animate-[nudge-x_1.4s_ease-in-out_infinite] text-brand motion-reduce:animate-none" />
+            </p>
+          </div>
+        )}
       </div>
       <DishModal dish={open} onClose={() => setOpen(null)} />
     </section>

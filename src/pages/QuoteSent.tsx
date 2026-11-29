@@ -18,7 +18,7 @@ export default function QuoteSent() {
             Thank you, request <HeroAccent>received</HeroAccent>
           </>
         }
-        image="/images/hd/journey-catering"
+        image="/images/our-journey/ourJourney_Milestones_img3"
       />
       <div className="relative container-x pt-6">
         <Garnish kind="cinnamon" className="left-[4%] top-4 w-44" rotate={-10} />

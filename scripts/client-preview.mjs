@@ -14,8 +14,10 @@ const BASE = (process.argv[2] ?? 'http://localhost:5173').replace(/\/$/, '');
 // fileURLToPath keeps spaces in folder names (a plain URL path would turn them into %20)
 const OUT = fileURLToPath(new URL('../client-preview/', import.meta.url));
 
+// a third item { noVideo: true } blocks the video, to show the Home banner's backup photo
 const PAGES = [
   ['01-home', '/'],
+  ['01-home-backup-photo', '/', { noVideo: true }],
   ['02-about-us', '/about'],
   ['03-our-journey', '/our-journey'],
   ['04-menu', '/menu'],
@@ -24,8 +26,6 @@ const PAGES = [
   ['07-event-catering', '/catering'],
   ['08-catering-quote-form', '/catering/quote'],
   ['09-contact-us', '/contact'],
-  ['10-privacy', '/privacy'],
-  ['11-terms', '/terms'],
 ];
 
 const DEVICES = {
@@ -48,7 +48,8 @@ for (const [device, options] of Object.entries(DEVICES)) {
   const page = await context.newPage();
   page.on('pageerror', (e) => console.warn(`  page error on ${page.url()}: ${e.message}`));
 
-  for (const [name, path] of PAGES) {
+  for (const [name, path, opt = {}] of PAGES) {
+    if (opt.noVideo) await page.route('**/*.mp4', (r) => r.abort());
     await page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 90_000 });
     await sleep(2500);
     // scroll through so every scroll animation and lazy photo has run
@@ -65,6 +66,7 @@ for (const [device, options] of Object.entries(DEVICES)) {
     await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toFile(file);
     const { width, height } = await sharp(file).metadata();
     console.log(`${device.padEnd(7)} ${name.padEnd(24)} ${width}x${height}`);
+    if (opt.noVideo) await page.unroute('**/*.mp4');
   }
   await context.close();
 }

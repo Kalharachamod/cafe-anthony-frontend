@@ -97,7 +97,7 @@ cafe-anthony/
 | `/catering/quote?package=…` | 7-step quote form | 7, 8 |
 | `/catering/quote/sent/:ref` | Thank-you page with the reference number | 8.17 |
 | `/contact` | Contact Us (already built) | — |
-| `/privacy`, `/terms` | Privacy policy, Terms and cancellation policy | 7.35, 7.43, 12.8 |
+| ~~`/privacy`, `/terms`~~ | **Removed 2026-11-28 on request**, together with the quote form's terms and deposit tickboxes. Goes against 7.35, 7.43, 12.8: needs the client's sign-off | 7.35, 7.43, 12.8 |
 | `*` | 404 page + redirects from old-site URLs | 13.2 |
 
 ### 3.2 Whole site (1.x)
@@ -189,7 +189,7 @@ cafe-anthony/
   - Labelled **"Estimate only — not a quote"**.
 - **Final step (7.42–7.45):**
   - A summary with an "Edit" link per step.
-  - Terms, unticked by default, required.
+  - ~~Terms, unticked by default, required.~~ Removed 2026-11-28 on request (no Terms page).
   - Marketing opt-in, unticked by default, separate.
   - The button reads **"Request a quote"**, and the words "Book" and "Booking" appear nowhere in the form.
 - **Sending (8.9, 8.10, 11.6):**
