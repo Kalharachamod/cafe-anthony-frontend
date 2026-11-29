@@ -6,7 +6,8 @@ import { DishModal, Img } from '../components/Dish';
 import { EASE_OUT } from '../components/Motion';
 import CinemaHero from '../components/CinemaHero';
 import { MENU, type Dish } from '../data/site';
-import { CateringTeaser, FoodTrucks, InfoStrip, JourneyTeaser, MenuChoice, SectionTitle } from '../components/HomeSections';
+import { CateringTeaser, InfoStrip, JourneyTeaser, MenuChoice, SectionTitle } from '../components/HomeSections';
+import GoogleReviews from '../components/GoogleReviews';
 import { priceLabel } from '../lib/menu';
 import { Leaf } from '../components/ui';
 import Garnish from '../components/Garnish';
@@ -132,8 +133,8 @@ export default function Home() {
       <MenuChoice />
       {/* 2.7 catering teaser */}
       <CateringTeaser />
-      {/* 2.8 the two food truck brands */}
-      <FoodTrucks />
+      {/* Google reviews (in place of the food-truck strip; the trucks stay in the footer, 1.4) */}
+      <GoogleReviews />
     </div>
   );
 }

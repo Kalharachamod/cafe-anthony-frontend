@@ -700,3 +700,14 @@
     translate: var(--gx, 0) var(--gy, 0px);
   }
 }
+
+/* Guest reviews: the quote mark in each card floats gently */
+@keyframes quote-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
