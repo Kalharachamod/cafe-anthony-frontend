@@ -6,9 +6,11 @@
 import type { Quote } from './quote';
 import type { Line } from './quote';
 
-const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+// "same-origin": the backend is behind this website's own address (phone testing through a tunnel)
+const API_SETTING = import.meta.env.VITE_API_URL ?? '';
+const API = API_SETTING === 'same-origin' ? '' : API_SETTING.replace(/\/$/, '');
 
-export const apiConnected = !!API;
+export const apiConnected = !!API_SETTING;
 
 export class NotConnectedError extends Error {
   constructor() {

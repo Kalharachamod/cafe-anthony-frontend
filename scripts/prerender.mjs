@@ -15,7 +15,8 @@ const ROUTES = ['/', '/about', '/our-journey', '/menu', '/menu/takeaway', '/menu
 const root = resolve('.');
 const dist = join(root, 'dist');
 const env = loadEnv('production', root, 'VITE_');
-const api = (process.env.VITE_API_URL ?? env.VITE_API_URL ?? '').replace(/\/$/, '');
+const setting = process.env.VITE_API_URL ?? env.VITE_API_URL ?? '';
+const api = (setting === 'same-origin' ? process.env.BACKEND_URL ?? 'http://localhost:8081' : setting).replace(/\/$/, '');
 
 // node has no browser storage; the app's code already copes with that
 globalThis.localStorage ??= undefined;

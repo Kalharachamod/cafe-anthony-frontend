@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { exitPreview, loadContent, previewing } from './lib/content';
+import { startAppTracking } from './lib/appTracking';
 import './index.css';
 
 // Development only: remove any service worker left on this localhost address by
@@ -47,4 +48,5 @@ loadContent().then(async () => {
     </StrictMode>,
   );
   html.classList.remove('prerendered'); // the app has taken over: animations run as normal
+  if (!previewing) startAppTracking(); // anonymous install and app-open counts
 });

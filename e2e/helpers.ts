@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-export const API = process.env.E2E_API_URL ?? 'http://localhost:8080';
+export const API = process.env.E2E_API_URL ?? 'http://localhost:8081';
 export const MAILPIT = process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025';
 export const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL;
 export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD;

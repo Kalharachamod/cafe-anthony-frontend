@@ -137,7 +137,7 @@ The closing band uses `menu_Hero_img1`.
 
 ## Changing a photo
 
-**Photos on the menus, Our Journey, the catering slideshow and the page banners** are chosen in the admin (http://localhost:8080/admin). Upload the new photo there; you don't need to touch these files.
+**Photos on the menus, Our Journey, the catering slideshow and the page banners** are chosen in the admin (http://localhost:8081/admin). Upload the new photo there; you don't need to touch these files.
 
 **Other photos** are set in the code. To change one, replace all of its size files with new ones of the same name.
 

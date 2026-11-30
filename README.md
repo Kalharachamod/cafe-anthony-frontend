@@ -42,7 +42,7 @@ cp .env.example .env.local          # Windows PowerShell: Copy-Item .env.example
 Then set the backend address in `.env.local`:
 
 ```
-VITE_API_URL=http://localhost:8080
+VITE_API_URL=http://localhost:8081
 VITE_VAPID_PUBLIC_KEY=
 ```
 
@@ -54,7 +54,7 @@ VITE_VAPID_PUBLIC_KEY=
 npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
+Open http://localhost:5174 in your browser.
 
 To test on a phone on the same Wi-Fi, run `npm run dev:host` and open the "Network" address it shows.
 
@@ -62,7 +62,7 @@ To test on a phone on the same Wi-Fi, run `npm run dev:host` and open the "Netwo
 
 ```bash
 npm run build      # creates the finished website in the dist/ folder
-npm run preview    # opens the finished build at http://localhost:4173
+npm run preview    # opens the finished build at http://localhost:4174
 ```
 
 To publish, upload or deploy the `dist/` folder to any static host (Vercel, Netlify and similar). On the host, set `VITE_API_URL` to the live backend address.
@@ -73,6 +73,6 @@ To publish, upload or deploy the `dist/` folder to any static host (Vercel, Netl
 | --- | --- |
 | `npm install` fails | Check your internet connection, then try `npm install --registry=https://registry.npmjs.org/`. |
 | `node` or `npm` is not recognised | Install Node.js from https://nodejs.org, then open a new terminal. |
-| `Port 5173 is already in use` | Another copy is already running. Close it, or open the address Vite shows instead. |
+| `Port 5174 is already in use` | Cafe Anthony is already running in another terminal. Close that one first. (The site always uses port 5174, so it never mixes with other projects on 5173.) |
 | Menus or text don't load from the backend | Check the backend is running and `VITE_API_URL` in `.env.local` is correct. Restart `npm run dev` after changing `.env.local`. |
 | The built site shows an old version | Reload the page, or in Chrome DevTools go to Application → Service workers → Unregister. |

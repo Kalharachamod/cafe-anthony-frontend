@@ -3,14 +3,14 @@
 //   1. start the site:  npm run dev          (or npm run preview after a build)
 //   2. run:             node scripts/client-preview.mjs [site address]
 //
-// The site address defaults to http://localhost:5173. Uses the installed Google Chrome.
+// The site address defaults to http://localhost:5174. Uses the installed Google Chrome.
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BASE = (process.argv[2] ?? 'http://localhost:5173').replace(/\/$/, '');
+const BASE = (process.argv[2] ?? 'http://localhost:5174').replace(/\/$/, '');
 // fileURLToPath keeps spaces in folder names (a plain URL path would turn them into %20)
 const OUT = fileURLToPath(new URL('../client-preview/', import.meta.url));
 

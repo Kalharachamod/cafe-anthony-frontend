@@ -13,7 +13,9 @@ import { MILESTONES } from '../data/journey';
 import { GALLERY, setGalleryIllustrative } from '../data/about';
 import { applyPages } from '../data/pages';
 
-const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+// "same-origin": the backend is behind this website's own address (phone testing through a tunnel)
+const API_SETTING = import.meta.env.VITE_API_URL ?? '';
+const API = API_SETTING === 'same-origin' ? '' : API_SETTING.replace(/\/$/, '');
 const STORE = 'ca-content-v1';
 const PREVIEW = 'ca-preview';
 
@@ -83,7 +85,7 @@ function previewToken() {
 
 /** Loads the content before the app starts. Never throws: the built-in data is the last resort. */
 export async function loadContent() {
-  if (!API) return;
+  if (!API_SETTING) return;
   const token = previewToken();
   if (token) {
     try {

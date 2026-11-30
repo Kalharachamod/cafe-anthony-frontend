@@ -37,10 +37,27 @@ function removeStaleWorkers(): Plugin {
   };
 }
 
+/**
+ * Phone testing without hosting (npm run phone): the preview server also forwards the backend's
+ * addresses, so a phone needs only ONE https address (from a Cloudflare tunnel) for both.
+ * The Origin header is dropped on the way, so the backend sees it as its own request.
+ */
+const BACKEND = process.env.BACKEND_URL ?? 'http://localhost:8081';
+const toBackend = {
+  target: BACKEND,
+  changeOrigin: true,
+  configure: (proxy: { on: (event: 'proxyReq', fn: (req: { removeHeader: (name: string) => void }) => void) => void }) =>
+    proxy.on('proxyReq', (req) => req.removeHeader('origin')),
+};
+
 // iPhone splash screens made by scripts/make-pwa-icons.mjs (CSS pixels x ratio)
 const BG = '#fff6ef';
 
 export default defineConfig({
+  // Cafe Anthony's own ports, so it never lands on another local project's 5173.
+  // strictPort: stop with a clear message if the port is busy, instead of quietly using another one.
+  server: { port: 5174, strictPort: true },
+  preview: { port: 4174, strictPort: true, proxy: { '/api': toBackend, '/media': toBackend, '/files': toBackend } },
   plugins: [
     react(),
     removeStaleWorkers(),

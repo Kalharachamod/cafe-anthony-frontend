@@ -128,13 +128,46 @@ export default function Footer() {
       <div className="border-t border-ink/10">
         <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-xs text-muted sm:flex-row">
           <p>© {new Date().getFullYear()} Cafe Anthony. All rights reserved.</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
             <button type="button" onClick={() => scrollToTop(false)} className="tap-line link-u hover:text-brand">
               Back to top ↑
             </button>
+            <BuiltBy />
           </div>
         </div>
       </div>
     </footer>
+  );
+}
+
+/**
+ * "Designed & built by Panurgic" badge: the words turn slowly in a circle around a "P",
+ * faster on hover; it links to the Panurgic website in a new tab. Still for reduced motion.
+ */
+function BuiltBy() {
+  const words = 'DESIGNED & BUILT BY PANURGIC • ';
+  return (
+    <a
+      href="https://panurgic.com.au/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Designed and built by Panurgic (opens in a new tab)"
+      title="Designed & built by Panurgic"
+      className="group relative grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-[spin_14s_linear_infinite] group-hover:[animation-duration:5s] motion-reduce:animate-none" aria-hidden>
+        <defs>
+          <path id="built-by-ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+        </defs>
+        <text className="fill-[#c2733f] font-sans text-[9.5px] font-bold uppercase tracking-[0.18em] transition-colors duration-300 group-hover:fill-[#ff9a4d]">
+          <textPath href="#built-by-ring" textLength="236" lengthAdjust="spacing">
+            {words}
+          </textPath>
+        </text>
+      </svg>
+      <span className="font-serif text-xl font-bold text-[#f5a623] transition-transform duration-500 group-hover:scale-125" aria-hidden>
+        P
+      </span>
+    </a>
   );
 }

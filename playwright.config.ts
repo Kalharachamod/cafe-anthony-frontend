@@ -14,15 +14,15 @@ export default defineConfig({
   workers: 1, // the tests share the backend's data
   reporter: [['list']],
   use: {
-    baseURL: process.env.E2E_SITE_URL ?? 'http://localhost:5173',
+    baseURL: process.env.E2E_SITE_URL ?? 'http://localhost:5174',
     // the installed Chrome locally; CI installs Playwright's Chromium
     channel: process.env.CI ? undefined : 'chrome',
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run dev -- --port 5173 --strictPort',
-    url: 'http://localhost:5173',
+    command: 'npm run dev',
+    url: 'http://localhost:5174',
     reuseExistingServer: true,
     timeout: 60_000,
   },

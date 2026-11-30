@@ -13,7 +13,8 @@ import { EASE_OUT } from './Motion';
 
 export default function InstallDialog({ open, onClose, onInstallHere }: { open: boolean; onClose: () => void; onInstallHere: (() => void) | null }) {
   const [qr, setQr] = useState('');
-  const url = typeof location === 'undefined' ? '' : location.origin + '/';
+  // ?src=qr lets the admin's Track page count phones that came from this QR code
+  const url = typeof location === 'undefined' ? '' : location.origin + '/?src=qr';
 
   useEffect(() => {
     if (!open || qr) return;
