@@ -13,15 +13,20 @@ import { EASE_OUT } from './Motion';
 
 export default function InstallDialog({ open, onClose, onInstallHere }: { open: boolean; onClose: () => void; onInstallHere: (() => void) | null }) {
   const [qr, setQr] = useState('');
-  // ?src=qr lets the admin's Track page count phones that came from this QR code
-  const url = typeof location === 'undefined' ? '' : location.origin + '/?src=qr';
+  // The QR opens the site on a phone. A phone can't open "localhost" (that would be the phone itself), so:
+  //  - VITE_PUBLIC_URL, when set, is used instead (e.g. the live site or a tunnel address)
+  //  - otherwise the page's own address, and on localhost we explain instead of showing a QR that can't work
+  // ?src=qr lets the admin's Track page count phones that came from this QR code.
+  const publicBase = (import.meta.env.VITE_PUBLIC_URL ?? '').replace(/\/$/, '');
+  const localOnly = !publicBase && typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const url = typeof location === 'undefined' ? '' : (publicBase || location.origin) + '/?src=qr';
 
   useEffect(() => {
-    if (!open || qr) return;
+    if (!open || qr || localOnly) return;
     QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#36180e', light: '#ffffff' } })
       .then(setQr)
       .catch(() => setQr(''));
-  }, [open, qr, url]);
+  }, [open, qr, url, localOnly]);
 
   useEffect(() => {
     if (!open) return;
@@ -83,7 +88,15 @@ export default function InstallDialog({ open, onClose, onInstallHere }: { open: 
                 <p className="flex items-center gap-2 self-start font-semibold">
                   <Smartphone className="h-5 w-5 text-[#ff6b2c]" /> On your phone
                 </p>
-                <div className="mt-3 h-40 w-40 rounded-xl bg-white p-1.5 shadow-sm [&>svg]:h-full [&>svg]:w-full" aria-label={`QR code for ${url}`} role="img" dangerouslySetInnerHTML={{ __html: qr }} />
+                {localOnly ? (
+                  <p className="mt-3 rounded-xl bg-[#fff4ec] p-3 text-left text-[13px] leading-relaxed text-[#2a1a12]/80 ring-1 ring-[#fed7aa]">
+                    This page is open on <strong>localhost</strong>, which a phone can&apos;t reach, so there&apos;s no QR code here. Open the site&apos;s
+                    public address instead (for testing: run <code>npm run phone</code> and open the <strong>trycloudflare.com</strong> address it prints) and scan
+                    the QR there.
+                  </p>
+                ) : (
+                  <div className="mt-3 h-40 w-40 rounded-xl bg-white p-1.5 shadow-sm [&>svg]:h-full [&>svg]:w-full" aria-label={`QR code for ${url}`} role="img" dangerouslySetInnerHTML={{ __html: qr }} />
+                )}
                 <p className="mt-3 text-[13px] leading-relaxed text-[#2a1a12]/70">
                   Scan with your phone camera, then choose <strong>Add to Home Screen</strong> (iPhone: Share button; Android: menu or Install).
                 </p>
