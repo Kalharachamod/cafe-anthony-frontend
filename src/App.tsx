@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import AppShell from './components/AppShell';
+import WelcomePopup from './components/WelcomePopup';
 import { scrollToTop, useSmoothScroll } from './hooks/useSmoothScroll';
 import { useAutoReveal } from './hooks/useAutoReveal';
 import Home from './pages/Home';
@@ -93,6 +94,7 @@ export default function App() {
         </AnimatePresence>
         <Footer />
         <AppShell />
+        <WelcomePopup />
       </div>
     </MotionConfig>
   );

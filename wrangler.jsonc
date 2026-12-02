@@ -1,0 +1,10 @@
+// Cloudflare Workers hosting (static site). Deploy command: npx wrangler deploy
+{
+  "name": "cafe-anthony-frontend",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    // addresses without a file (e.g. /catering/quote/sent/ABC123) open the app, which shows the right page
+    "not_found_handling": "single-page-application"
+  }
+}
