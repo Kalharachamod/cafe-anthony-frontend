@@ -68,16 +68,21 @@ async function fetchContent(token: string | null, ms: number): Promise<Content> 
   }
 }
 
+// a draft-preview token from the backend: base64url(payload).expiry.signature
+const TOKEN_SHAPE = /^[w-]{1,2048}.d{1,12}.[w-]{1,256}$/;
+const validToken = (t: string | null) => (t && TOKEN_SHAPE.test(t) ? t : null);
+
 function previewToken() {
   try {
-    const p = new URLSearchParams(location.search).get('preview');
+    // only a well-formed token is stored or sent (anything else in ?preview= is ignored)
+    const p = validToken(new URLSearchParams(location.search).get('preview'));
     if (p) {
       sessionStorage.setItem(PREVIEW, p);
       const clean = new URL(location.href);
       clean.searchParams.delete('preview');
       history.replaceState(history.state, '', clean.toString());
     }
-    return p ?? sessionStorage.getItem(PREVIEW);
+    return p ?? validToken(sessionStorage.getItem(PREVIEW));
   } catch {
     return null;
   }

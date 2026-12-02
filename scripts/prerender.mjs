@@ -21,15 +21,18 @@ const api = (setting === 'same-origin' ? process.env.BACKEND_URL ?? 'http://loca
 // node has no browser storage; the app's code already copes with that
 globalThis.localStorage ??= undefined;
 
+// text from outside (the backend's reply, error messages) is logged on one line, without control characters
+const clean = (v) => String(v).replace(/[\u0000-\u001f]+/g, ' ').slice(0, 200);
+
 let content = null;
 if (api) {
   try {
     const res = await fetch(`${api}/api/site-content`, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`status ${res.status}`);
     content = await res.json();
-    console.log(`prerender: content version ${content.version} from ${api}`);
+    console.log(`prerender: content version ${clean(content.version)} from ${clean(api)}`);
   } catch (e) {
-    console.warn(`prerender: couldn't reach ${api} (${e.message}), using the built-in content`);
+    console.warn(`prerender: couldn't reach ${clean(api)} (${clean(e.message)}), using the built-in content`);
   }
 } else {
   console.log('prerender: VITE_API_URL not set, using the built-in content');

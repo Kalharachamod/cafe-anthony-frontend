@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts # no package install scripts (supply-chain safety)
       - run: npm run build
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}

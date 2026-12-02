@@ -33,7 +33,7 @@ function deviceId() {
   try {
     let id = localStorage.getItem(ID_KEY);
     if (!id) {
-      id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+      id = crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
       localStorage.setItem(ID_KEY, id);
     }
     return id;

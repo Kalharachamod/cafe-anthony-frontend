@@ -11,14 +11,32 @@
 //  Afterwards run "npm run build" again before deploying (this build is for testing).
 // ---------------------------------------------------------------
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import QRCode from 'qrcode';
 
 const BACKEND = (process.env.BACKEND_URL ?? 'http://localhost:8081').replace(/\/$/, '');
 const PORT = 4174;
 const children = [];
 
+// Programs are started by their full path, without a shell, so nothing is looked up through PATH.
+const NODE = process.execPath;
+const NPM_CLI = process.env.npm_execpath ?? join(dirname(NODE), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+const VITE = join(process.cwd(), 'node_modules', 'vite', 'bin', 'vite.js');
+const TASKKILL = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe');
+// cloudflared: CLOUDFLARED_PATH, or where its installers put it
+const CLOUDFLARED = [
+  process.env.CLOUDFLARED_PATH,
+  process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Microsoft', 'WinGet', 'Links', 'cloudflared.exe'),
+  'C:\\Program Files (x86)\\cloudflared\\cloudflared.exe',
+  'C:\\Program Files\\cloudflared\\cloudflared.exe',
+  '/opt/homebrew/bin/cloudflared',
+  '/usr/local/bin/cloudflared',
+  '/usr/bin/cloudflared',
+].find((p) => p && existsSync(p));
+
 function run(cmd, args, opts = {}) {
-  const p = spawn(cmd, args, { shell: true, stdio: opts.capture ? ['ignore', 'pipe', 'pipe'] : 'inherit', env: { ...process.env, ...opts.env } });
+  const p = spawn(cmd, args, { shell: false, stdio: opts.capture ? ['ignore', 'pipe', 'pipe'] : 'inherit', env: { ...process.env, ...opts.env } });
   children.push(p);
   return p;
 }
@@ -26,7 +44,7 @@ function run(cmd, args, opts = {}) {
 function stopAll(code = 0) {
   for (const c of children) {
     try {
-      if (process.platform === 'win32') spawn('taskkill', ['/pid', String(c.pid), '/T', '/F'], { shell: true, stdio: 'ignore' });
+      if (process.platform === 'win32') spawn(TASKKILL, ['/pid', String(c.pid), '/T', '/F'], { stdio: 'ignore' });
       else c.kill('SIGTERM');
     } catch {
       /* already stopped */
@@ -48,7 +66,7 @@ try {
 
 // 2. build (the backend is reached through this site's own address)
 console.log('… Building the website for phone testing');
-const build = run('npm', ['run', 'build'], { env: { VITE_API_URL: 'same-origin', BACKEND_URL: BACKEND } });
+const build = run(NODE, [NPM_CLI, 'run', 'build'], { env: { VITE_API_URL: 'same-origin', BACKEND_URL: BACKEND } });
 const built = await new Promise((res) => build.on('exit', (code) => res(code === 0)));
 if (!built) {
   console.error('✖ The build failed (see above).');
@@ -57,13 +75,18 @@ if (!built) {
 
 // 3. preview server (forwards /api, /media and /files to the backend; see vite.config.ts)
 console.log(`… Starting the preview server on http://localhost:${PORT}`);
-const preview = run('npx', ['vite', 'preview'], { capture: true, env: { BACKEND_URL: BACKEND } });
+const preview = run(NODE, [VITE, 'preview'], { capture: true, env: { BACKEND_URL: BACKEND } });
 preview.stderr.on('data', (d) => process.stderr.write(d));
 await new Promise((res) => preview.stdout.on('data', (d) => (String(d).includes(String(PORT)) ? res() : null)));
 
 // 4. Cloudflare quick tunnel
 console.log('… Opening a temporary HTTPS address (Cloudflare tunnel)');
-const tunnel = run('cloudflared', ['tunnel', '--no-autoupdate', '--url', `http://localhost:${PORT}`], { capture: true });
+if (!CLOUDFLARED) {
+  console.error("✖ cloudflared wasn't found. Install it (winget install Cloudflare.cloudflared), or set CLOUDFLARED_PATH to cloudflared's full path.");
+  stopAll(1);
+  await new Promise(() => {});
+}
+const tunnel = run(CLOUDFLARED, ['tunnel', '--no-autoupdate', '--url', `http://localhost:${PORT}`], { capture: true });
 const url = await new Promise((res, rej) => {
   const timer = setTimeout(() => rej(new Error('timed out')), 60000);
   const look = (d) => {
