@@ -147,19 +147,21 @@ export function DishModal({ dish, onClose }: { dish: Dish | null; onClose: () =>
             role="dialog"
             aria-modal="true"
             aria-label={dish.name}
-            className={`relative grid max-h-[90vh] w-full supports-[height:100dvh]:max-h-[90dvh] overflow-hidden overflow-y-auto rounded-3xl bg-bg shadow-2xl ${dish.image ? 'max-w-5xl md:grid-cols-2' : 'max-w-xl'}`}
+            className={`relative max-h-[90vh] w-full supports-[height:100dvh]:max-h-[90dvh] overflow-hidden overflow-y-auto rounded-3xl bg-bg shadow-2xl ${dish.image ? 'max-w-5xl md:grid md:grid-cols-2' : 'max-w-xl'}`}
             initial={{ y: 60, opacity: 0, scale: 0.97 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.6, ease: EASE }}
           >
+            {/* phones: photo above the words as plain blocks. A grid here squeezes the photo's row on short
+                screens, and the photo then covers the words below it. */}
             {dish.image && <motion.div
               className="relative aspect-[4/3] overflow-hidden md:aspect-auto"
               initial={{ clipPath: 'inset(0 0 100% 0)' }}
               animate={{ clipPath: 'inset(0 0 0% 0)' }}
               transition={{ duration: 0.9, delay: 0.1, ease: [0.77, 0, 0.175, 1] }}
             >
-              <Img src={dish.image} alt={dish.name} eager className="h-full w-full object-cover" />
+              <Img src={dish.image} alt={dish.name} eager className="absolute inset-0 h-full w-full object-cover md:static" />
             </motion.div>}
             <div className="flex flex-col p-7 sm:p-10">
               <button
