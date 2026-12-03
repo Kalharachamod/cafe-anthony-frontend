@@ -65,6 +65,13 @@ export const HOURS: Record<number, Hours> = {
 
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+/** Meal times (Adelaide time, 24-hour; 14.5 = 2:30 PM), shown in the welcome pop-up, whose message follows them. */
+export const MEALS = [
+  { id: 'breakfast', label: 'Breakfast', from: 8, to: 11 },
+  { id: 'lunch', label: 'Lunch', from: 11, to: 15 },
+  { id: 'dinner', label: 'Dinner', from: 17, to: 21 },
+] as const;
+
 // ------------------------- Weekly specials -----------------------
 export type Special = { day: number; name: string; blurb: string; image?: string; emoji: string };
 

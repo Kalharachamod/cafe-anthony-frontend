@@ -693,11 +693,55 @@
   }
 }
 
+/* Garnish movement: the spices float and tilt, the mint sways as if in a breeze. Each garnish has
+   its own speed (--g-dur), start (--g-delay) and tilt (--g-sway), set by the Garnish component.
+   --g-float is animated (registered below) and added to `translate`, so it works with the phone
+   placement; the tilt uses the separate `rotate` property, so the garnish's own angle in
+   `transform` still applies. Garnishes placed on something (`fixed`) only sway a little. */
+@property --g-float {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes garnish-float {
+  0%,
+  100% {
+    --g-float: 0px;
+    rotate: calc(var(--g-sway, 3deg) * -1);
+  }
+  50% {
+    --g-float: var(--g-lift, -10px);
+    rotate: var(--g-sway, 3deg);
+  }
+}
+@keyframes garnish-sway {
+  0%,
+  100% {
+    rotate: calc(var(--g-sway, 2deg) * -1);
+  }
+  50% {
+    rotate: var(--g-sway, 2deg);
+  }
+}
+.garnish-float {
+  translate: 0 var(--g-float);
+  animation: garnish-float var(--g-dur, 7s) ease-in-out var(--g-delay, 0s) infinite;
+}
+.garnish-sway {
+  animation: garnish-sway var(--g-dur, 6s) ease-in-out var(--g-delay, 0s) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .garnish-float,
+  .garnish-sway {
+    animation: none;
+  }
+}
+
 /* Garnish on phones and tablets: pinned to a screen edge (--gx) and moved up or down to a clear
-   spot (--gy), both set by the Garnish component. Desktop keeps its own placement. */
+   spot (--gy), both set by the Garnish component, plus the float above. Desktop keeps its own placement. */
 @media (max-width: 1023.98px) {
   .garnish {
-    translate: var(--gx, 0) var(--gy, 0px);
+    translate: var(--gx, 0) calc(var(--gy, 0px) + var(--g-float, 0px));
   }
 }
 

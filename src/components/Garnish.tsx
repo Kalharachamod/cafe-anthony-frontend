@@ -21,6 +21,17 @@ const KINDS = {
 
 export type GarnishKind = keyof typeof KINDS;
 
+/** how each kind moves (see .garnish-float in index.css): seconds per cycle, tilt either way, rise, and the point it turns on */
+const MOTION: Record<GarnishKind, { dur: number; sway: number; lift: number; origin: string }> = {
+  mint: { dur: 5, sway: 5, lift: -6, origin: '50% 90%' }, // a leaf in a breeze
+  anise: { dur: 7.5, sway: 3, lift: -10, origin: '50% 50%' },
+  cinnamon: { dur: 8.5, sway: 2.5, lift: -9, origin: '50% 50%' },
+  walnuts: { dur: 9, sway: 2, lift: -7, origin: '50% 60%' },
+};
+
+/** a steady number from text, so each garnish starts its movement at a different point (same on server and browser) */
+const seed = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
 /** below this width the garnish is small, pinned to a screen edge and finds a clear spot itself */
 const SMALL = '(max-width: 1023.98px)';
 /** how far up or down (px) it may move to find a clear spot */
@@ -160,6 +171,17 @@ export default function Garnish({
         side === 'right' ? 'max-lg:!left-auto max-lg:!right-0' : 'max-lg:!left-0 max-lg:!right-auto'
       }`;
   const t = [rotate ? `rotate(${rotate}deg)` : '', flip ? 'scaleX(-1)' : ''].filter(Boolean).join(' ');
+  // movement: a little different for every garnish (speed and starting point), so they never move in step
+  const m = MOTION[kind];
+  const n = seed(kind + className + rotate);
+  const dur = m.dur * (0.85 + (n % 30) / 100);
+  const move = {
+    '--g-dur': `${dur.toFixed(2)}s`,
+    '--g-delay': `-${((n % 97) / 97) * dur}s`,
+    '--g-sway': `${fixed ? Math.min(m.sway, 1.5) : m.sway}deg`,
+    '--g-lift': `${m.lift}px`,
+    transformOrigin: m.origin,
+  };
   return (
     <img
       ref={ref}
@@ -170,9 +192,10 @@ export default function Garnish({
       loading="lazy"
       decoding="async"
       draggable={false}
-      className={`${fixed ? '' : 'garnish '}pointer-events-none absolute z-10 h-auto max-w-none select-none [filter:drop-shadow(0_16px_14px_rgba(60,30,10,0.28))] ${phone} ${className}`}
+      className={`${fixed ? 'garnish-sway ' : 'garnish garnish-float '}pointer-events-none absolute z-10 h-auto max-w-none select-none [filter:drop-shadow(0_16px_14px_rgba(60,30,10,0.28))] ${phone} ${className}`}
       style={
         {
+          ...move,
           aspectRatio: k.aspect,
           transform: t || undefined,
           '--gx': side === 'right' ? '40%' : '-40%',
