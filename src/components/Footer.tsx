@@ -32,7 +32,7 @@ export default function Footer() {
 
   return (
     <footer className="on-dark relative overflow-hidden bg-[#36180e] [--bg:54_24_14] [--bg-soft:66_32_20]">
-      <Garnish kind="mint" className="bottom-14 left-[2%] w-32" rotate={-2} />
+      <Garnish kind="mint" className="bottom-24 left-[1%] w-24" rotate={-2} />
       {/* gold rule that draws in */}
       <motion.div
         className="h-px origin-left bg-gradient-to-r from-transparent via-brand to-transparent"
@@ -126,13 +126,12 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-ink/10">
-        <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-xs text-muted sm:flex-row">
-          <p>© {new Date().getFullYear()} Cafe Anthony. All rights reserved.</p>
-          <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
-            <button type="button" onClick={() => scrollToTop(false)} className="tap-line link-u hover:text-brand">
-              Back to top ↑
-            </button>
-            <span className="hidden h-6 w-px bg-white/15 sm:block" aria-hidden />
+        <div className="container-x grid grid-cols-1 items-center justify-items-center gap-4 py-5 text-xs text-muted sm:grid-cols-3 sm:justify-items-stretch">
+          <p className="sm:justify-self-start">© {new Date().getFullYear()} Cafe Anthony. All rights reserved.</p>
+          <button type="button" onClick={() => scrollToTop(false)} className="tap-line link-u hover:text-brand sm:justify-self-center">
+            Back to top ↑
+          </button>
+          <div className="sm:justify-self-end">
             <BuiltBy />
           </div>
         </div>
@@ -142,9 +141,9 @@ export default function Footer() {
 }
 
 /**
- * "Designed & built by" credit with the Panurgic AU logo in one line (a version made for dark
- * backgrounds: white name, blue mark, see-through). Links to the Panurgic website in a new tab;
- * brightens and lifts slightly on hover.
+ * Round "DESIGNED & BUILT BY PANURGIC" badge: the words turn slowly around the blue Panurgic "P".
+ * Links to the Panurgic website in a new tab. On hover the ring turns faster and the P pops.
+ * The ring stands still for visitors who switch off motion.
  */
 function BuiltBy() {
   return (
@@ -152,19 +151,32 @@ function BuiltBy() {
       href="https://panurgic.com.au/"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Designed and built by Panurgic AU (opens in a new tab)"
-      title="Designed & built by Panurgic AU"
-      className="group flex items-center gap-2.5 rounded-lg px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      aria-label="Designed and built by Panurgic (opens in a new tab)"
+      title="Designed & built by Panurgic"
+      className="group relative grid h-[5.5rem] w-[5.5rem] place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
-      <span className="text-[12px] text-white/55 transition-colors group-hover:text-white/85">Designed &amp; built by</span>
+      <svg
+        viewBox="0 0 100 100"
+        aria-hidden
+        className="absolute inset-0 h-full w-full animate-[spin_16s_linear_infinite] text-brand/80 transition-colors group-hover:text-brand group-hover:[animation-duration:6s] motion-reduce:animate-none"
+      >
+        <defs>
+          <path id="built-by-ring" d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0" />
+        </defs>
+        <text className="fill-current font-sans text-[9.5px] font-bold uppercase">
+          <textPath href="#built-by-ring" textLength="243" lengthAdjust="spacing">
+            Designed &amp; built by Panurgic •
+          </textPath>
+        </text>
+      </svg>
       <img
-        src="/images/logo/panurgic-logo-dark.webp"
+        src="/images/logo/panurgic-p.webp"
         alt=""
-        width={642}
-        height={200}
+        width={192}
+        height={192}
         loading="lazy"
         decoding="async"
-        className="h-8 w-auto opacity-90 transition duration-300 group-hover:-translate-y-0.5 group-hover:opacity-100"
+        className="h-7 w-7 transition-transform duration-300 group-hover:scale-125"
       />
     </a>
   );
