@@ -273,7 +273,7 @@ export default function WelcomePopup() {
     <AnimatePresence>
       {open && moment && (
         <motion.div className="fixed inset-0 z-[95] grid place-items-center overflow-y-auto p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-          <div className="fixed inset-0 bg-[#1a0c06]/45 backdrop-blur-[3px]" onClick={() => setOpen(false)} />
+          <button type="button" tabIndex={-1} aria-label="Close pop-up" className="fixed inset-0 cursor-default bg-[#1a0c06]/45 backdrop-blur-[3px]" onClick={() => setOpen(false)} />
 
           <motion.div
             role="dialog"
