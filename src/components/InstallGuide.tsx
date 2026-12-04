@@ -9,15 +9,15 @@ import { EASE_OUT } from './Motion';
    (requirements 11.4). Opened by the navbar's install button on phones that
    can't install in one tap: every iPhone (Apple has no install button for
    websites) and Android browsers that don't offer it.
-   The steps follow the visitor's phone and browser; the iPhone / Android
-   tabs show the other one. Each step has a small drawing of what to tap,
+   The phone and browser are detected, and only their steps are shown.
+   Each step has a small drawing of what to tap,
    and on the first step an arrow points at the browser's own button.
    It doesn't block the page, so it can be followed while it is open.
 ---------------------------------------------------------------- */
 
 type Spot = 'bottom-right' | 'bottom-centre' | 'top-right';
 type Step = { title: string; text: ReactNode; art: ReactNode };
-type Guide = { os: 'iphone' | 'android'; name: string; spot?: Spot; steps: Step[] };
+type Guide = { name: string; spot?: Spot; steps: Step[] };
 
 /* ---------- small drawings ---------- */
 
@@ -146,7 +146,6 @@ const androidMenu: Step = {
 const GUIDES = {
   /** iOS 26 and newer: Share moved behind the ⋯ button */
   safariNew: {
-    os: 'iphone',
     name: 'iPhone · Safari (iOS 26 or newer)',
     spot: 'bottom-right',
     steps: [
@@ -187,7 +186,6 @@ const GUIDES = {
     ],
   },
   safariOld: {
-    os: 'iphone',
     name: 'iPhone · Safari (iOS 18 or older)',
     spot: 'bottom-centre',
     steps: [
@@ -214,7 +212,6 @@ const GUIDES = {
   },
   /** iPad, and Chrome, Edge or Firefox on iPhone: Share is by the address bar */
   iosOther: {
-    os: 'iphone',
     name: 'iPhone or iPad',
     steps: [
       {
@@ -237,7 +234,6 @@ const GUIDES = {
   },
   /** inside Instagram, Facebook and similar, or a browser on an old iPhone: only Safari can add it */
   openSafari: {
-    os: 'iphone',
     name: 'iPhone · open in Safari first',
     steps: [
       {
@@ -260,7 +256,6 @@ const GUIDES = {
     ],
   },
   chrome: {
-    os: 'android',
     name: 'Android · Chrome',
     spot: 'top-right',
     steps: [
@@ -284,7 +279,6 @@ const GUIDES = {
     ],
   },
   samsung: {
-    os: 'android',
     name: 'Android · Samsung Internet',
     spot: 'bottom-right',
     steps: [
@@ -326,7 +320,6 @@ const GUIDES = {
     ],
   },
   firefox: {
-    os: 'android',
     name: 'Android · Firefox',
     steps: [
       {
@@ -348,7 +341,6 @@ const GUIDES = {
     ],
   },
   openChrome: {
-    os: 'android',
     name: 'Android · open in Chrome first',
     steps: [
       {
@@ -403,14 +395,13 @@ const ARROW: Record<Spot, string> = {
 };
 
 export default function InstallGuide({ onClose }: { onClose: () => void }) {
-  const [own] = useState<GuideId>(() => guideFor(navigator.userAgent, navigator.maxTouchPoints));
-  const [id, setId] = useState<GuideId>(own);
+  const [id] = useState<GuideId>(() => guideFor(navigator.userAgent, navigator.maxTouchPoints));
   const [n, setN] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const guide: Guide = GUIDES[id];
   const step = guide.steps[n];
   const last = n === guide.steps.length - 1;
-  const spot = id === own && n === 0 ? guide.spot : undefined;
+  const spot = n === 0 ? guide.spot : undefined;
 
   useEffect(() => {
     box.current?.focus({ preventScroll: true });
@@ -420,11 +411,6 @@ export default function InstallGuide({ onClose }: { onClose: () => void }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-
-  const show = (os: Guide['os']) => {
-    setId(GUIDES[own].os === os ? own : os === 'iphone' ? 'safariNew' : 'chrome');
-    setN(0);
-  };
 
   return (
     <motion.div
@@ -455,17 +441,9 @@ export default function InstallGuide({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1 text-[12.5px] font-semibold">
-          {(['iphone', 'android'] as const).map((os) => (
-            <button key={os} type="button" aria-pressed={guide.os === os} onClick={() => show(os)} className={`rounded-full py-1.5 transition ${guide.os === os ? 'bg-white text-[#d9480f] shadow-sm' : 'text-[#2a1a12]/60'}`}>
-              {os === 'iphone' ? 'iPhone' : 'Android'}
-            </button>
-          ))}
-        </div>
-
         <div aria-live="polite" className="overflow-x-clip">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={`${id}-${n}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }}>
+            <motion.div key={n} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }}>
               <div className="mt-3 grid min-h-[8.5rem] place-items-center rounded-2xl bg-[#ffe4cf] p-4" aria-hidden>
                 {step.art}
               </div>
