@@ -144,21 +144,6 @@ const androidMenu: Step = {
 };
 
 const GUIDES = {
-  /** Android, already installed: links to the site open the installed app */
-  installed: {
-    name: 'Already installed',
-    steps: [
-      {
-        title: 'You already have the app',
-        text: (
-          <>
-            Look for the <B>Cafe Anthony</B> icon on your home screen or in your list of apps.
-          </>
-        ),
-        art: <img src="/pwa/icon-192.png" alt="" className="h-20 w-20 rounded-[20px] shadow-md" />,
-      },
-    ],
-  },
   /** iOS 26 and newer: Share moved behind the ⋯ button */
   safariNew: {
     name: 'iPhone · Safari (iOS 26 or newer)',
@@ -409,8 +394,8 @@ const ARROW: Record<Spot, string> = {
   'top-right': 'right-3 top-2',
 };
 
-export default function InstallGuide({ installed = false, onClose }: { installed?: boolean; onClose: () => void }) {
-  const [id] = useState<GuideId>(() => installed ? 'installed' : guideFor(navigator.userAgent, navigator.maxTouchPoints));
+export default function InstallGuide({ onClose }: { onClose: () => void }) {
+  const [id] = useState<GuideId>(() => guideFor(navigator.userAgent, navigator.maxTouchPoints));
   const [n, setN] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const guide: Guide = GUIDES[id];
@@ -447,7 +432,7 @@ export default function InstallGuide({ installed = false, onClose }: { installed
           <img src="/pwa/icon-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl shadow" />
           <div className="min-w-0 flex-1">
             <h2 id="install-help-title" className="font-serif text-[1.05rem] font-bold leading-tight">
-              {id === 'installed' ? 'Cafe Anthony is on your phone' : 'Add Cafe Anthony to your phone'}
+              Add Cafe Anthony to your phone
             </h2>
             <p className="mt-0.5 text-[11.5px] text-[#2a1a12]/60">{guide.name}</p>
           </div>
@@ -464,7 +449,7 @@ export default function InstallGuide({ installed = false, onClose }: { installed
               </div>
               <div className="mt-3 flex gap-3">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ff6b2c] text-[13px] font-bold text-white" aria-hidden>
-                  {id === 'installed' ? <Check className="h-4 w-4" /> : n + 1}
+                  {n + 1}
                 </span>
                 <div className="min-h-[5.25rem]">
                   <p className="text-[15px] font-semibold leading-7">
