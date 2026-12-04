@@ -75,8 +75,10 @@ export default defineConfig({
         short_name: 'Cafe Anthony',
         description: 'Authentic Sri Lankan cuisine on Magill Road, St Morris, Adelaide. Menus, event catering and quote requests.',
         lang: 'en-AU',
-        start_url: '/',
-        scope: '/',
+        // The installed app lives under /app (same pages, see src/main.tsx). Android opens every link inside an
+        // app's scope in the app, so with its own address the normal web links stay in the browser.
+        start_url: '/app',
+        scope: '/app',
         display: 'standalone',
         orientation: 'portrait',
         background_color: BG,
@@ -88,9 +90,9 @@ export default defineConfig({
           { src: '/pwa/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Take-away menu', url: '/menu/takeaway', icons: [{ src: '/pwa/icon-192.png', sizes: '192x192' }] },
-          { name: 'Dine-in menu', url: '/menu/dine-in', icons: [{ src: '/pwa/icon-192.png', sizes: '192x192' }] },
-          { name: 'Request a catering quote', url: '/catering/quote', icons: [{ src: '/pwa/icon-192.png', sizes: '192x192' }] },
+          { name: 'Take-away menu', url: '/app/menu/takeaway', icons: [{ src: '/pwa/icon-192.png', sizes: '192x192' }] },
+          { name: 'Dine-in menu', url: '/app/menu/dine-in', icons: [{ src: '/pwa/icon-192.png', sizes: '192x192' }] },
+          { name: 'Request a catering quote', url: '/app/catering/quote', icons: [{ src: '/pwa/icon-192.png', sizes: '192x192' }] },
         ],
       },
       injectManifest: {

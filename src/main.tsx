@@ -27,10 +27,14 @@ function PreviewBar() {
   );
 }
 
+// The installed app opens the same pages under /app (start_url and scope in vite.config.ts).
+const base = /^\/app(\/|$)/.test(location.pathname) ? '/app' : '';
+const route = location.pathname.slice(base.length).replace(/\/$/, '') || '/';
+
 // Pages are pre-rendered at build time so they can be read without scripts (12.11).
 // The offline copy of index.html holds the Home page: don't show it on other pages.
 const html = document.documentElement;
-if (html.dataset.route && html.dataset.route !== location.pathname.replace(/\/$/, '') && !(html.dataset.route === '/' && location.pathname === '/')) {
+if (html.dataset.route && html.dataset.route !== route) {
   document.getElementById('root')!.innerHTML = '';
 }
 
@@ -40,7 +44,7 @@ loadContent().then(async () => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <ThemeProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={base || '/'}>
           <App />
           {previewing && <PreviewBar />}
         </BrowserRouter>

@@ -12,7 +12,7 @@ import InstallGuide from './InstallGuide';
    Installable-app pieces shown on every page (requirements 11.x):
    - "new version ready, tap Refresh" (11.8, 11.9)
    - offline notice (11.5, 11.6)
-   - "Install app" in the navbar next to Call Us, always available until the app is installed (11.1, 11.4);
+   - "Install app" in the navbar next to Call Us, always there on the website, never in the installed app (11.1, 11.4);
      the navbar shows the button, this file does the installing
    Plus <PushOptIn/> for the footer (11.10, 11.11).
 ---------------------------------------------------------------- */
@@ -64,7 +64,7 @@ const installSubs = new Set<() => void>();
 export function openInstall() {
   installHandler?.();
 }
-/** true while the site can be installed (hidden once it is) */
+/** true on the website, false in the installed app */
 export function useInstallButton() {
   const [v, setV] = useState(installVisible);
   useEffect(() => {
@@ -84,9 +84,9 @@ function useInstall() {
   const { pathname } = useLocation();
   const [evt, setEvt] = useState<InstallEvent | null>(null);
   // pages are also pre-rendered on the server (no window there): check once in the browser
-  const [installed, setInstalled] = useState(false);
+  const [inApp, setInApp] = useState(false);
   useEffect(() => {
-    if (isStandalone()) setInstalled(true);
+    if (isStandalone()) setInApp(true);
   }, []);
   /** the instructions box (iPhone, or a phone that can't install in one tap) */
   const [help, setHelp] = useState(false);
@@ -96,10 +96,7 @@ function useInstall() {
       e.preventDefault(); // installing starts from our own button
       setEvt(e as InstallEvent);
     };
-    const done = () => {
-      setInstalled(true);
-      setHelp(false);
-    };
+    const done = () => setHelp(false); // the website keeps its button; only the installed app has none
     window.addEventListener('beforeinstallprompt', on);
     window.addEventListener('appinstalled', done);
     return () => {
@@ -126,7 +123,7 @@ function useInstall() {
   const busy = pathname.startsWith('/catering/quote');
   const closeHelp = useCallback(() => setHelp(false), []);
   return {
-    button: !installed,
+    button: !inApp,
     help: help && !busy,
     install,
     closeHelp,

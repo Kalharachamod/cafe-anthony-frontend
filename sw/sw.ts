@@ -67,7 +67,8 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = (e.notification.data?.url as string) || '/';
+  const to = (e.notification.data?.url as string) || '/';
+  const url = /^\/(?!\/|app(\/|$))/.test(to) ? `/app${to === '/' ? '' : to}` : to; // the installed app's address
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       const open = list.find((c) => 'focus' in c) as WindowClient | undefined;
