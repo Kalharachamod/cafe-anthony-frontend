@@ -18,6 +18,7 @@ import InstallGuide from './InstallGuide';
 ---------------------------------------------------------------- */
 
 const isIOS = () => typeof navigator !== 'undefined' && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const isAndroid = () => typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 
@@ -64,7 +65,7 @@ const installSubs = new Set<() => void>();
 export function openInstall() {
   installHandler?.();
 }
-/** true while the site can be installed (hidden once it is) */
+/** true while the site can be installed (hidden once it is, except on Android) */
 export function useInstallButton() {
   const [v, setV] = useState(installVisible);
   useEffect(() => {
@@ -126,7 +127,9 @@ function useInstall() {
   const busy = pathname.startsWith('/catering/quote');
   const closeHelp = useCallback(() => setHelp(false), []);
   return {
-    button: !installed,
+    // Android opens links to the site in the installed app, where the button would seem to be missing: keep it there
+    button: !installed || isAndroid(),
+    installed,
     help: help && !busy,
     install,
     closeHelp,
@@ -173,7 +176,7 @@ export default function AppShell() {
         )}
 
         {/* how to install, step by step: shown after tapping the button on a phone that can't install in one tap */}
-        {inst.help && <InstallGuide key="install-help" onClose={inst.closeHelp} />}
+        {inst.help && <InstallGuide key="install-help" installed={inst.installed} onClose={inst.closeHelp} />}
       </AnimatePresence>
       <InstallDialog open={inst.choices} onClose={inst.closeChoices} onInstallHere={inst.installHere} />
 
