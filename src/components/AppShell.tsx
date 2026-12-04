@@ -20,6 +20,12 @@ import InstallGuide from './InstallGuide';
 const isIOS = () => typeof navigator !== 'undefined' && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
+/**
+ * The installed app: an iPhone home-screen icon, or the app's own address (/app, see vite.config.ts).
+ * The normal web address always counts as the website, even when Android opens it inside an app
+ * installed before /app existed, so the install button is never missing there.
+ */
+const isInstalledApp = () => (navigator as Navigator & { standalone?: boolean }).standalone === true || (isStandalone() && /^\/app(\/|$)/.test(window.location.pathname));
 
 const pill = 'pointer-events-auto flex items-center gap-3 rounded-2xl bg-[#36180e] px-4 py-3 text-sm text-white shadow-[0_20px_40px_-16px_rgba(0,0,0,0.55)]';
 
@@ -57,7 +63,7 @@ export function useOnline() {
 
 /* ---------- 11.1 / 11.4: install button ---------- */
 // The button lives in the navbar; it reads this shared state and calls openInstall().
-let installVisible = false;
+let installVisible = typeof window !== 'undefined' && !isInstalledApp();
 let installHandler: (() => void) | null = null;
 const installSubs = new Set<() => void>();
 /** start installing (called by the navbar's "Install app" button) */
@@ -86,7 +92,7 @@ function useInstall() {
   // pages are also pre-rendered on the server (no window there): check once in the browser
   const [inApp, setInApp] = useState(false);
   useEffect(() => {
-    if (isStandalone()) setInApp(true);
+    if (isInstalledApp()) setInApp(true);
   }, []);
   /** the instructions box (iPhone, or a phone that can't install in one tap) */
   const [help, setHelp] = useState(false);
@@ -170,7 +176,7 @@ export default function AppShell() {
         )}
 
         {/* how to install, step by step: shown after tapping the button on a phone that can't install in one tap */}
-        {inst.help && <InstallGuide key="install-help" onClose={inst.closeHelp} />}
+        {inst.help && <InstallGuide key="install-help" oldApp={isStandalone()} onClose={inst.closeHelp} />}
       </AnimatePresence>
       <InstallDialog open={inst.choices} onClose={inst.closeChoices} onInstallHere={inst.installHere} />
 

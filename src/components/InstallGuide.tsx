@@ -144,6 +144,30 @@ const androidMenu: Step = {
 };
 
 const GUIDES = {
+  /** Android, inside an app installed before it had its own address (/app): it has no browser menu to install from */
+  oldApp: {
+    name: 'You have an older copy of the app',
+    steps: [
+      {
+        title: 'Remove the old app',
+        text: (
+          <>
+            Hold the <B>Cafe Anthony</B> icon on your home screen and choose <B>Uninstall</B>.
+          </>
+        ),
+        art: <img src="/pwa/icon-192.png" alt="" className="h-20 w-20 rounded-[20px] shadow-md" />,
+      },
+      {
+        title: 'Install the new one',
+        text: (
+          <>
+            Open our website in <B>Chrome</B> and tap the install button again.
+          </>
+        ),
+        art: <Confirm button="Install" />,
+      },
+    ],
+  },
   /** iOS 26 and newer: Share moved behind the ⋯ button */
   safariNew: {
     name: 'iPhone · Safari (iOS 26 or newer)',
@@ -394,8 +418,8 @@ const ARROW: Record<Spot, string> = {
   'top-right': 'right-3 top-2',
 };
 
-export default function InstallGuide({ onClose }: { onClose: () => void }) {
-  const [id] = useState<GuideId>(() => guideFor(navigator.userAgent, navigator.maxTouchPoints));
+export default function InstallGuide({ oldApp = false, onClose }: { oldApp?: boolean; onClose: () => void }) {
+  const [id] = useState<GuideId>(() => oldApp ? 'oldApp' : guideFor(navigator.userAgent, navigator.maxTouchPoints));
   const [n, setN] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const guide: Guide = GUIDES[id];
