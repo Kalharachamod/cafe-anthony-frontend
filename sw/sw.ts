@@ -16,7 +16,8 @@ import { ExpirationPlugin } from 'workbox-expiration';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | { url: string; revision: string | null })[] };
 
-precacheAndRoute(self.__WB_MANIFEST);
+// the install details (name, icon, address) always come from the internet: a saved old copy would install an old app
+precacheAndRoute(self.__WB_MANIFEST.filter((e) => !(typeof e === 'string' ? e : e.url).endsWith('.webmanifest')));
 cleanupOutdatedCaches();
 
 // every page is the same app shell; the router inside it shows the right page
