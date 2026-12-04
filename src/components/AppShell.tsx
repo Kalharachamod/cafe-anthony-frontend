@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Bell, RefreshCw, Share, SquarePlus, WifiOff, X } from 'lucide-react';
+import { Bell, RefreshCw, WifiOff, X } from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
 import { apiConnected, savePushSubscription } from '../lib/api';
 import { EASE_OUT } from './Motion';
 import InstallDialog from './InstallDialog';
+import InstallGuide from './InstallGuide';
 
 /* ----------------------------------------------------------------
    Installable-app pieces shown on every page (requirements 11.x):
@@ -82,7 +83,6 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 function useInstall() {
   const { pathname } = useLocation();
   const [evt, setEvt] = useState<InstallEvent | null>(null);
-  const [ios] = useState(() => isIOS());
   // pages are also pre-rendered on the server (no window there): check once in the browser
   const [installed, setInstalled] = useState(false);
   useEffect(() => {
@@ -119,17 +119,17 @@ function useInstall() {
   const phone = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
   const install = () => {
     if (phone && evt) return void installHere(); // Android: one tap
-    if (phone) return setHelp((h) => !h); // iPhone / other phones: show how
+    if (phone) return setHelp((h) => !h); // iPhone / other phones: step-by-step guide
     setChoices(true); // computer: install here or scan a QR code
   };
   // don't cover the quote form's buttons with the help box while someone is filling it in
   const busy = pathname.startsWith('/catering/quote');
+  const closeHelp = useCallback(() => setHelp(false), []);
   return {
     button: !installed,
     help: help && !busy,
-    ios: ios && !evt,
     install,
-    closeHelp: () => setHelp(false),
+    closeHelp,
     choices,
     closeChoices: () => setChoices(false),
     installHere: evt ? () => (setChoices(false), installHere()) : null,
@@ -172,42 +172,8 @@ export default function AppShell() {
           </motion.div>
         )}
 
-        {/* how to install, shown after tapping the button on a phone that can't install in one tap */}
-        {inst.help && (
-          <motion.div
-            key="install-help"
-            id="install-help"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.4, ease: EASE_OUT }}
-            className={`${pill} max-w-md items-start`}
-            role="dialog"
-            aria-label="Add Cafe Anthony to your home screen"
-          >
-            <img src="/pwa/icon-192.png" alt="" className="h-11 w-11 shrink-0 rounded-xl" />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">Add Cafe Anthony to your home screen</p>
-              {inst.ios ? (
-                <p className="mt-1 text-[13px] leading-relaxed text-white/80">
-                  Tap <Share className="mx-0.5 inline h-4 w-4 align-[-3px]" aria-label="Share" /> then{' '}
-                  <span className="whitespace-nowrap">
-                    <SquarePlus className="mx-0.5 inline h-4 w-4 align-[-3px]" aria-hidden /> Add to Home Screen
-                  </span>
-                  . Our menus open in one tap, even with no signal.
-                </p>
-              ) : (
-                <p className="mt-1 text-[13px] leading-relaxed text-white/80">
-                  Open your browser menu <span className="font-bold">⋮</span> and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>. Our menus open in one tap, even with
-                  no signal.
-                </p>
-              )}
-            </div>
-            <button type="button" onClick={inst.closeHelp} aria-label="Close" className="text-white/70 hover:text-white">
-              <X className="h-4 w-4" />
-            </button>
-          </motion.div>
-        )}
+        {/* how to install, step by step: shown after tapping the button on a phone that can't install in one tap */}
+        {inst.help && <InstallGuide key="install-help" onClose={inst.closeHelp} />}
       </AnimatePresence>
       <InstallDialog open={inst.choices} onClose={inst.closeChoices} onInstallHere={inst.installHere} />
 
